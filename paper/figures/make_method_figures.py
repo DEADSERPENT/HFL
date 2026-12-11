@@ -671,7 +671,7 @@ def fig_lira_measured(f, arm="head_nodp"):
              "\nso no single threshold separates IN from OUT for both.",
              fontsize=5.8, color=MUTED, ha="center", style="italic",
              linespacing=1.5)
-    finish(fig, "fig4_lira")
+    finish(fig, "fig4_lira_measured")
 
 
 # ── Fig 8 — decomposing the recipe: initialisation vs privatised subset ──
@@ -760,6 +760,10 @@ if __name__ == "__main__":
     fig_architecture(F)
     fig_backbone(F)
     fig_sensitivity(F)
+    # fig4_lira is the illustrative figure the captions in PLDP/ and paper/
+    # describe; the measured variant is kept under its own name so that
+    # regenerating never silently replaces the published figure.
+    fig_lira(F)
     fig_lira_measured(F)
     fig_patientdp(F)
     fig_noniid(F)

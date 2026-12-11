@@ -24,6 +24,22 @@ Build: `bash build_paper.sh` (output `../build/PLDP/main.pdf`, copy
 Figures are copies of `../paper/figures/*.pdf`; regenerate there with the
 `fig*.py` scripts and copy them here.
 
+## Validation
+
+```
+python3 PLDP/validate_paper.py          # everything (~5 min)
+python3 PLDP/validate_paper.py --fast   # skip the LaTeX build and figure regeneration
+```
+
+One command, exit code 0 only if every check passes:
+
+- **A. Build:** the paper compiles with no undefined reference or citation, every `\ref` has a `\label`, every `\cite` key is in `references.bib`, the abstract is identical to `../paper/`, and no placeholder markers remain.
+- **B. Figures:** every included figure exists, matches its `../paper/figures/` copy byte for byte, and regenerates pixel-identical from its generator and the result data. Regeneration runs in a temporary mirror, so the real figures are never touched.
+- **C. Numbers:** headline numbers are recomputed from `SIMULATORS/results/` (`o2b_paired.json`, `objectives_*.json`, `klaw_theory_check.json`, `lit_paired.json`, the LiRA CSVs, `epsilon_sweep.csv`, `fusbal_test_n0.4.json`) and must appear, at the stated rounding, in the section that reports them.
+- **D. Verdicts:** objective verdicts follow the prespecified interval rule, and the paper does not describe a missed or inconclusive objective as met.
+
+The code itself is covered by `SIMULATORS/tests/test_regression.py --dataset {vitaldb,wear,eicu}` (17 checks per dataset).
+
 ## Status (2026-11-01)
 
 - **Values:** all values are final; no `\pend{}` markers remain (`\pend` is defined as a pass-through in `main.tex`).

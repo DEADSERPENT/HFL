@@ -114,6 +114,9 @@ def energy(ax):
     ax.set_xticks(range(len(rows)), [SHORT[d] for d, _ in rows])
     ax.set_ylim(0, 165)
     ax.set_yticks(range(0, 121, 20))
+    # the headroom above 120 holds the tier key; end the axis line at the last
+    # tick so it does not run up through the key
+    ax.spines["left"].set_bounds(0, 120)
     ax.set_ylabel("Energy per round [% of centralized]")
     ax.set_title("Energy per round by tier", fontsize=8)
     ygrid(ax)

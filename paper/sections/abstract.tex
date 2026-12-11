@@ -62,11 +62,11 @@ level on WEAR), the framework reduces uplink traffic by $90.8$--$96.1\,\%$ and
 modeled energy per round by $72.3$--$79.6\,\%$, with $95$th-percentile
 workstation-CPU inference latency of at most $2.3$~ms. On person-partitioned
 VitalDB the guarantee costs no utility (area under the receiver operating
-characteristic curve, AUC, $0.832$ vs.\ $0.820$ non-private); on eICU it costs
-$3.1$ AUC points, and $3.9$ end to end. Against re-implemented hierarchical
+characteristic curve, AUROC, $0.832$ vs.\ $0.820$ non-private); on eICU it costs
+$3.1$ AUROC points, and $3.9$ end to end. Against re-implemented hierarchical
 and private baselines it uploads $2.2$--$4.0$ times less and leaks less in the
 VitalDB audit, trading accuracy against the non-private hierarchical
-baseline ($0.794$ vs.\ $0.825$) for a formal guarantee. Further, on VitalDB
+baseline on eICU ($0.794$ vs.\ $0.825$) for a formal guarantee. Further, on VitalDB
 and WEAR,
 pretrained initialization, not head-only noise, makes a strict budget
 survivable, and on VitalDB the patient-unit cost follows $A(1 - 1/k)$ in records per
