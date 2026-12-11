@@ -192,3 +192,8 @@ PLDP/PLDP_build.pdf
 report/*.out
 PLDP/*.out
 paper/*.out
+
+# Every eICU partition variant (e.g. eicu_a1): per-hospital window indices and
+# per-hospital counts in partition_meta.json are derived from DUA-protected data.
+# The rule above named only partitions/eicu/; eicu_a1/ was committed in e81251b.
+SIMULATORS/data/processed/partitions/eicu*/

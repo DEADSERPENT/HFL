@@ -93,4 +93,10 @@ Options for the authors (not executed — each changes the original repository):
    (e.g. `git filter-repo`), or publish a fresh repository without history.
 3. Check every other `partitions/eicu*` variant with `git check-ignore`.
 
+**Update 2026-12-12:** option 1 done. The folder is untracked
+(`git rm -r --cached`; files kept on disk) and `.gitignore` now ignores
+`SIMULATORS/data/processed/partitions/eicu*/`. Commits up to and including
+`ef4e965` still contain the folder in history, so option 2 remains open before
+any public release.
+
 Nothing from this folder was copied into `claude-science/`.
