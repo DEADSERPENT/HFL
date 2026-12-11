@@ -44,7 +44,10 @@ has a cost, which was expected, but that the cost is not constant. At a single
 operating point, the guarantee reduces the area under the ROC curve by
 $0.0170$. When the per-step budget and the number of units per step are held
 fixed, so that only the clipping geometry differs, the penalty is
-indistinguishable from zero at one record per individual and increases
+indistinguishable from zero at one record per individual (on the original
+grids; the matched-budget VitalDB grid fails this control at $+0.0398$, where
+Corollary~\ref{cor:k1} requires zero, so part of the gap may come from the
+implementation rather than the clipping geometry alone) and increases
 monotonically with the number of records, reaching $0.0872$ in average
 precision at eight records and largely saturating before that point.
 
@@ -165,9 +168,11 @@ measurable effect.
 \label{sec:discussion:position}
 
 PP-HFM builds on two established mechanisms, user-level differential
-privacy and parameter-efficient private fine-tuning. Its contribution is their
-composition inside a hierarchy, with a proof of the resulting guarantee, and
-the measurement of its cost. Hierarchical federated
+privacy \cite{ref11, ref32} and parameter-efficient private fine-tuning. Its
+contribution is their composition inside a hierarchy, with complete accounting
+of the resulting guarantee, and the measurement of its cost. Because the
+guarantee is fixed at each client's output, the hierarchy adds no privacy
+argument beyond post-processing. Hierarchical federated
 learning has been developed for energy and communication efficiency without a
 formal privacy guarantee, and private federated learning without a hierarchy,
 so the cost of including the edge tier in the privacy accounting has not been
@@ -178,9 +183,9 @@ used to evaluate private federated learning.
 
 The re-implemented baselines of Section~\ref{sec:results:prior} place PP-HFM
 against both lines. On the external corpus HED-FL, the hierarchy without
-privacy, matches the non-private reference of PP-HFM, so its $3.2$-point lead
-in AUROC is the price of the patient-level guarantee. On VitalDB, PP-HFM matches
-HED-FL in AUROC, exceeds it in AUPRC, and leaks less under offline LiRA (margin
+privacy, shows no resolved difference from the non-private reference of PP-HFM, so its $3.2$-point lead
+in AUROC is the price of the patient-level guarantee. On VitalDB, PP-HFM shows
+no resolved AUROC difference from HED-FL ($p = 0.10$), exceeds it in AUPRC, and leaks less under offline LiRA (margin
 $-0.005$ against $+0.026$). FL2DP adds noise yet leaks more than HED-FL, which adds none. Its
 candidate set is built from the private gradient value, so it satisfies no
 finite $\varepsilon$: a perturbation without a valid bound is not a weaker
@@ -254,7 +259,12 @@ for these results were pretrained on the pooled client training data, which
 does not satisfy assumption (A2). The configuration with disjoint encoders
 costs $0.0157$ in area under the ROC curve on VitalDB, so the absolute
 utilities on these corpora are upper bounds. Differences between arms, on which the claims rely,
-are unaffected because all arms share the same encoders. This limitation does
+are measured under the shared oracle encoders; whether the cost of privacy
+would differ with disjoint encoders is not established (case-level disjoint
+arm: $+0.14$ $[-0.33, +0.62]$ AUROC points, unresolved). The initialization
+effect is measured under the same oracle encoders, so it includes what
+non-private access to the training cohort is worth; the decomposition was not
+repeated with the disjoint-pool encoders of the external corpus. This limitation does
 \emph{not} apply to the external clinical corpus, whose encoders were
 pretrained on $526{,}867$ windows verified to be disjoint from every client's
 training data.
@@ -295,7 +305,18 @@ privacy-budget sweep in Fig.~\ref{fig:epsilon} uses three seeds. This is
 sufficient for the initialization effect, which is much larger than the seed
 spread, but the near-zero difference between the two pretrained arms is
 bounded rather than measured, and the supported conclusion is that restricting
-the privatized subset has no detectable effect at this power. The
+the privatized subset has no detectable effect at this power.
+
+\textbf{Intervals reflect seeds, not test sampling.} Every interval is over
+training seeds on a fixed test set. It does not reflect which patients, or on
+the external corpus which hospitals, were sampled for testing; patient- and
+hospital-level bootstrap intervals were not computed.
+
+\textbf{Error feedback is simulated with a shared buffer.} The simulation
+carries the sparsification residual from one client to the next within a cloud
+round, whereas a deployment would keep one residual per client. Both forms
+act only on privatized updates and leave the guarantee unchanged; per-client
+feedback was not evaluated. The
 aggregation-rule comparison that led to a component being excluded was based
 on one seed.
 

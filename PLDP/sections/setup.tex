@@ -96,8 +96,10 @@ share one configuration, so that differences can be attributed to the factor
 under test. The headline system uses per-client multipliers and the privacy
 loss distribution accountant (Section~\ref{sec:method:calib}). On eICU every
 pretrained encoder is disjoint. On VitalDB and WEAR, results use the oracle
-encoders unless stated, so absolute utilities there are upper bounds, whereas
-differences between configurations, which share the encoders, are unaffected. The
+encoders unless stated, so absolute utilities there are upper bounds, and
+the comparisons are made under these encoders; whether the cost of
+privacy would differ with disjoint encoders is not established (case-level
+disjoint arm: $+0.14$ $[-0.33, +0.62]$ AUROC points, unresolved). The
 trained model is exported to ONNX and timed with ONNX Runtime on the CPU
 provider of a workstation (Intel Core i7-14700), not on edge hardware; the network is simulated in ns-3 and energy is modeled in
 CloudSim~Plus.

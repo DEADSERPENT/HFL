@@ -63,10 +63,11 @@ can relate the two. At the group sizes found in these datasets, however, the
 conversion is prohibitive: a nominal budget of one becomes a budget that
 supports no meaningful claim.
 
-Existing systems have developed largely along two separate lines. Hierarchical designs
-make a convincing case for communication and energy savings. HED-FL
+Existing systems have developed largely along two separate lines. Hierarchical and
+edge-based designs make a convincing case for communication and energy savings. HED-FL
 \cite{ref3} extends deployment lifetime by avoiding long-range transmission,
-HCEF \cite{ref4} adapts computation and compression to device heterogeneity,
+HCEF \cite{ref4}, in which several edge servers cooperate across many
+devices, adapts computation and compression to device heterogeneity,
 and assignment-oriented work \cite{ref5} reduces divergence under non-identical
 data distributions. None of them provides a formal privacy guarantee. Private
 designs do provide one: FL2DP \cite{ref9} combines noise with shuffling, and
@@ -77,9 +78,11 @@ both lines the local objective is treated as the aggregation of generic
 parameter vectors. Neither the presence of several modalities per record nor
 the grouping of records by individual plays any role. More recent systems
 join a hierarchy with privacy \cite{ref34, ref37} or privacy with multimodal
-clinical data \cite{ref35, ref36}, but, to our knowledge, none states its
-guarantee over an individual whose records are grouped before clipping, and
-none accounts for that unit across an edge tier.
+clinical data \cite{ref35, ref36}. Grouping an individual's records before
+clipping is itself the standard user-level construction \cite{ref11, ref32};
+in a non-exhaustive search we found hierarchical private FL stated at client,
+silo or record granularity, but not with a guarantee over individuals whose
+records are grouped before clipping and accounted across an edge tier.
 
 The review in Section~\ref{sec:related} identifies five gaps that affect
 deployability as much as privacy.
@@ -131,9 +134,11 @@ audits the privacy guarantee by attack.
 
 The main contributions of this paper are as follows.
 \begin{itemize}
-\item \emph{An individual-level guarantee across the hierarchy (gap 1).} The framework enforces an individual-level guarantee within a
-hierarchical multimodal system and reports a budget that includes the edge
-tier. The accounting this requires is specified in enough
+\item \emph{An individual-level guarantee across the hierarchy (gap 1).} The framework instantiates patient-unit DP-SGD \cite{ref11, ref32} inside each client of a
+client--edge--cloud hierarchy and reports a budget that includes the edge
+tier. Because the guarantee is fixed at each client's output, the edge and
+cloud tiers are post-processing; the contribution is the complete accounting,
+not a new mechanism. The accounting this requires is specified in enough
 detail to be checked by others: the noise is calibrated against every client
 rather than a representative one, and the noise sum is normalized by a public
 constant rather than the realized batch. An error in either is not detectable
@@ -161,8 +166,11 @@ analytically. The same protocol shows that the guarantees are affordable in
 real time. The private mechanism takes no part of the inference path, because its noise is added to gradients during training and adds
 no operation at inference.
 
-\item \emph{A scaling relationship for the price of the unit (gap 2).} The price of the individual-level guarantee is shown to be not a fixed
-quantity but a function of how much each individual contributes. With the
+\item \emph{A measured relationship for the price of the unit (gap 2).} The price of the individual-level guarantee is measured as a function of how
+much each individual contributes. For the sum-then-clip estimator, known
+private-ERM rates \cite{ref31} suggest the pattern $A(1-1/k)$; other
+user-level estimators scale differently \cite{ref32, ref38}, so the pattern
+describes this estimator rather than patient-level privacy in general. With the
 per-step budget and the number of units per step held constant, the penalty is
 indistinguishable from zero when each individual contributes a single record.
 It grows monotonically as that number rises and saturates by eight records.
@@ -171,10 +179,10 @@ configuration serves as a control, and the divergence at larger contributions
 is attributable to the unit rather than to the experimental setup.
 \end{itemize}
 
-PP-HFM builds on user-level differential privacy \cite{ref11} and
+PP-HFM builds on user-level differential privacy \cite{ref11, ref32} and
 parameter-efficient differentially private fine-tuning \cite{ref12, ref13}.
 The contributions are the system that composes them across every tier of a
-hierarchy, the proof of its patient-level guarantee, and its evaluation and
+hierarchy, the accounting of its patient-level guarantee, and its evaluation and
 audit on three multimodal corpora.
 
 The rest of the paper is organized as follows. Section~\ref{sec:related}

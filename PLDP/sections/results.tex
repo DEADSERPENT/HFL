@@ -34,7 +34,7 @@ O3b & Update delivery      & $100.00\%$ & $99.94\%$  & $97.83\%^{\ast}$ & $> 99\
 O4  & Energy saving        & $72.3\%$   & $76.8\%$   & $79.6\%$   & $\ge 20\%$ \\
 \bottomrule
 \end{tabular}
-\tabnote{Measured: inference latency (workstation CPU, ONNX Runtime) and uplink payload. Simulated: delivery and round latency (packet-level ns-3) and energy (CloudSim Plus). O2b: paired loss against an identical non-private system, five seeds, in AUROC points. $^{\S}$Record-level; accuracy loss over fifteen seeds. $^{\dagger}$Interval spans the threshold. $^{\ast}$Not met. VitalDB: O2a and O2b person-level, other rows case-level. eICU: O2a and O2b with each person at one hospital, other rows on the source partition. O2a: training budget; the evaluated conformal release adds $\varepsilon_{\mathrm{conf}} = 0.1$ (VitalDB, eICU) and $0.2$ (WEAR).}
+\tabnote{Measured: inference latency (workstation CPU, ONNX Runtime) and uplink payload. Simulated: delivery and round latency (packet-level ns-3) and energy (CloudSim Plus). O2b: paired loss against an identical non-private system, five seeds, in AUROC points. $^{\S}$Record-level; accuracy loss over fifteen seeds. $^{\dagger}$Interval spans the threshold. $^{\ast}$Not met. VitalDB: O2a and O2b person-level, other rows case-level. eICU: O2a and O2b with each person at one hospital, other rows on the source partition. O2a: training budget of training patients; the evaluated conformal release spends $\varepsilon_{\mathrm{conf}} = 0.1$ (VitalDB, eICU) and $0.2$ (WEAR) on validation patients, a separate population, so the two are not added.}
 \end{table}
 
 \begin{figure*}[!t]
@@ -101,7 +101,8 @@ fivefold.
 \label{sec:results:privacy}
 \emph{Finding (RQ1).} On both clinical corpora every training patient is
 protected across all tiers at a training budget of $\varepsilon = 0.900$, $\delta = 10^{-5}$. On
-person-partitioned VitalDB this costs no utility; on eICU it costs $3.10$
+person-partitioned VitalDB the private head is not worse than its
+non-private counterpart; on eICU it costs $3.10$
 AUROC points $[1.55, 4.65]$ for the training transcript and $3.88$
 $[2.60, 5.17]$ end to end.
 
@@ -189,7 +190,8 @@ carved from a small cohort, every result already uses disjoint encoders.
 
 \subsection{Initialization, Not the Privatized Subset}
 \label{sec:results:recipe}
-\emph{Finding (RQ3).} Pretrained initialization, not the smaller privatized
+\emph{Finding (RQ3).} With encoders pretrained on the pooled client training
+data (oracle encoders), pretrained initialization, not the smaller privatized
 subset, makes a strict budget affordable. PP-HFM differs from conventional
 private training in two respects: it starts from pretrained encoders and
 privatizes only the head.
@@ -253,8 +255,8 @@ lever; the privatized subset can then be chosen on communication grounds.
 
 \subsection{Records per Individual}
 \label{sec:results:k}
-\emph{Finding (RQ2).} On VitalDB the cost of the patient unit grows as
-$A(1 - 1/k)$ with the records per individual and vanishes at $k = 1$; on eICU
+\emph{Finding (RQ2).} On VitalDB the cost of the patient unit follows the
+$A(1 - 1/k)$ pattern of sum-then-clip training and vanishes at $k = 1$; on eICU
 the shape reproduces at about one ninth of the forecast magnitude, and no
 eICU gap is resolved at three seeds.
 Table~\ref{tab:kscaling} and Fig.~\ref{fig:klaw} report the gap between
@@ -438,7 +440,7 @@ Titrated to parity & $0.6992$ & $0.6845$ & $0.7282$ & $\mathbf{+0.0291}$ & $+0.0
 
 \subsection{Component Ablation and Membership-Inference Audit}
 \label{sec:results:ablation}
-\emph{Finding (RQ4, audit).} Compression costs no utility, and under an audit
+\emph{Finding (RQ4, audit).} Compression shows no resolved utility cost, and under an audit
 with a positive control patient-level training shows no leakage detectable
 above its difficulty floor, whereas record-level training does. Each
 component is removed in turn from the full system (case-level partition;
@@ -592,5 +594,5 @@ $\varepsilon$, and the audit finds that it does not reduce leakage either.
 & HED-FL & $\infty$ & $\mathbf{0.8252}$ & $12541$ & --- \\
 \bottomrule
 \end{tabular}
-\tabnote{Five seeds. $\varepsilon$: patient-level training budget ($\delta = 10^{-5}$); ---: no finite bound. MB: total uplink. LiRA: offline attack AUC, margin above the difficulty floor in parentheses; not run on eICU. The PP-HFM LiRA entry is the patient-level audit model ($\varepsilon = 1.0 + 0.5$, Section~\ref{sec:method:mia}), not the $\varepsilon = 0.9$ model whose AUROC and uplink are listed. eICU rows use the source partition ($2.9\,\%$ of training persons at several hospitals); for eICU, $\varepsilon$ denotes the per-client training budget, and the composed per-person bound for individuals present at multiple hospitals is reported in Section~\ref{sec:method:analysis}. All AUROC differences from PP-HFM are resolved except HED-FL on VitalDB.}
+\tabnote{Five seeds. $\varepsilon$: patient-level training budget ($\delta = 10^{-5}$); ---: no finite bound. MB: total uplink. LiRA: offline attack AUC, margin above the difficulty floor in parentheses; not run on eICU. The PP-HFM LiRA entry is the patient-level audit model ($\varepsilon_{\mathrm{train}} = 1.0$, $\varepsilon_{\mathrm{conf}} = 0.5$, Section~\ref{sec:method:mia}), not the $\varepsilon = 0.9$ model whose AUROC and uplink are listed. eICU rows use the source partition ($2.9\,\%$ of training persons at several hospitals); for eICU, $\varepsilon$ denotes the per-client training budget, and the composed per-person bound for individuals present at multiple hospitals is reported in Section~\ref{sec:method:analysis}. All AUROC differences from PP-HFM are resolved except HED-FL on VitalDB.}
 \end{table}

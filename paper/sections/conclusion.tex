@@ -35,8 +35,8 @@ deployments therefore carry different evidence: the external corpus
 tests the patient-level guarantee end to end,
 the first clinical corpus tests
 it on the training transcript, and the wearable corpus evaluates the system at
-record level. The guarantee
-costs no utility on the first clinical deployment, partitioned by person, and $3.1$ points
+record level. On the first clinical deployment, partitioned by person, the
+private head matches its non-private counterpart; the guarantee costs $3.1$ points
 of area under the ROC curve $[1.6, 4.6]$ on the external one, inconclusive
 against the two-point target, and $3.9$ $[2.6, 5.2]$ end to end, which misses
 it. Uplink traffic is reduced
@@ -48,7 +48,7 @@ target, because contention on the shared medium limits every configuration;
 with eight edges the target is met in every round. Because noise is added to gradients during training,
 the privacy mechanism adds no computation at inference.
 
-Two findings are central. The first is that, on the clinical and wearable corpora, robustness to a tight
+Two findings are central. The first is that, on the clinical and wearable corpora and with encoders pretrained on the training cohort, robustness to a tight
 privacy budget is determined by the initialization rather than by the size of the privatized
 subset. A pretrained initialization improves on a random one by $0.0129$
 without noise and by $0.1991$ at the tightest budget, whereas under privacy
@@ -61,7 +61,8 @@ The second is that the cost of an individual-level guarantee increases with the 
 records each individual contributes. At a fixed per-step budget and number of
 units per step, the penalty is indistinguishable from zero at one record per
 individual and reaches $0.0872$ in average precision at eight, following the
-one-parameter shape $A(1 - 1/k)$ motivated by Proposition~\ref{prop:scaling}. Because the two units coincide at one record per
+one-parameter pattern $A(1 - 1/k)$ that known rates imply for sum-then-clip
+training (Proposition~\ref{prop:scaling}). Because the two units coincide at one record per
 individual, this configuration serves as a built-in control. The
 individual-level arm remains flat while the record-level arm improves, which is
 consistent with additional records that the stricter unit cannot exploit.

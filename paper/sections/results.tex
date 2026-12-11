@@ -54,9 +54,9 @@ of Table~\ref{tab:objectives}. Uplink payload is measured from the deployed
 compressor; delivery and round latency are simulated at packet level in ns-3
 on every round; energy is modeled in CloudSim~Plus; inference latency is timed
 on a workstation CPU. O2a is the training budget; the evaluated,
-non-deployed conformal release adds $\varepsilon_{\mathrm{conf}} = 0.1$ on
-the clinical deployments (total $1.0$) and $0.2$ on the wearable deployment
-(total $0.966$). O2b is a paired comparison
+non-deployed conformal release spends $\varepsilon_{\mathrm{conf}} = 0.1$ on
+the clinical deployments and $0.2$ on the wearable deployment, on validation
+patients only; the two populations are distinct, so the budgets are not added. O2b is a paired comparison
 against a non-private reference trained under the identical recipe, five seeds,
 with cost = non-private minus private (a negative cost means the private model
 scores higher), in points of area under the ROC curve on the two clinical deployments (the
@@ -168,8 +168,8 @@ $[-0.0003, +0.0446]$ in average precision, at a training budget of
 $\varepsilon = 0.9$. This configuration satisfies (A2); its standardization
 constants are still fitted on the training individuals, so it is not end to
 end, which only the external-corpus rerun with pool-fitted constants is.
-Comparisons between arms are unaffected, because all arms share the same
-encoders.
+Comparisons between arms share the same encoders; whether the cost of
+privacy would differ with disjoint encoders is not established.
 
 \subsubsection{Privacy and utility}
 \label{sec:results:privutil}

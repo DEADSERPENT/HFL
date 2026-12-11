@@ -65,6 +65,9 @@ $$Q(v) = v_{\min} + \operatorname{round}\!\left(\frac{v-v_{\min}}{s}\right)s,\qq
 - `PLDP/validate_paper.py` (added 2026-12-11) checks build, figures and 69
   headline numbers against result files: 120/120 pass.
 - Research frozen 2026-11-04; edits since are proofreading only.
-- Known open item: the manuscript describes the error-feedback residual as
-  local per client; the code shares one residual buffer across clients
-  (`audits/implementation_audit.md`, I-1).
+- 2026-12-12 rewrite (both papers, after the external first review): novelty
+  narrowed (user-level DP cited as standard; "non-exhaustive search"), budgets
+  stated per population, error-feedback buffer described as implemented,
+  A(1 − 1/k) presented as the pattern of sum-then-clip training, ref36 author
+  corrected, ref38 (Ghazi et al.) added. See
+  `reports/2026-12-12_external_first_review.md`.

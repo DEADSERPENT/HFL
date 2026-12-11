@@ -51,12 +51,12 @@ from the workspace. The authors must decide items R1–R4 below first.
 
 | ID | Finding | Severity |
 |---|---|---|
-| R1 | The code shares one error-feedback residual across clients. The manuscript says it is local per client (`hfl_trainer.py:498`, `compression.py:44-73` vs `method.tex:204, 266`). Privacy holds by post-processing; the description does not match the code | major |
-| R2 | `SIMULATORS/data/processed/partitions/eicu_a1/` (564 files, including per-hospital `partition_meta.json`) is tracked and pushed in commit `e81251b`. This is against the project's eICU data policy | major (compliance) |
+| R1 | **Resolved in text 2026-12-12** (manuscripts and Fig. 1 describe the shared buffer; noise precedes it). Was: shared residual vs "local" description | major |
+| R2 | **Partly resolved 2026-12-12**: untracked and ignored (`3fd7531`); still in earlier history | major (compliance) |
 | R3 | The Acknowledgment was removed, so there is no AI-use disclosure, which IEEE policy expects | major for submission |
 | R4 | Length: 19 pages against the planned 16; the venue is not chosen | major for submission |
-| R5 | The wording "ε ≤ 0.9 (1.0 including the conformal release)" mixes the training and validation populations | minor–major |
-| R6 | The novelty claim for gap 1 is not backed by a systematic search | major for review |
+| R5 | **Resolved 2026-12-12**: budgets stated per population in both papers | minor–major |
+| R6 | **Partly resolved 2026-12-12**: wording narrowed; systematic search still open | major for review |
 | R7 | Headline runs were made from dirty working trees | minor–major |
 | R8 | The ethics approval or waiver statement is not documented | venue-dependent |
 

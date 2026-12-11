@@ -37,6 +37,15 @@ describe the shared residual; (b) change the code to one compressor per client
 and state that results used the shared variant, or re-run (conflicts with the
 research freeze).
 
+**Update 2026-12-12 — option (a) applied.** Ordering checked: noise is added
+inside every step (`patient_dp.py:400`) and the delta and residual are formed only
+afterwards (`hfl_trainer.py:794` then `:837`), so the residual carries only
+privatized information. Both manuscripts (`PLDP/sections/method.tex` encoding
+paragraph and proof; `paper/sections/method.tex` §encoding, Eq. 11 note and
+proof), both limitations sections and the Fig. 1 label now describe the shared
+buffer and state that per-client feedback was not evaluated. Status for the
+description: VERIFIED consistent with code. Utility effect: still UNVERIFIED.
+
 ## Other implementation checks
 
 | # | Item | Evidence | Status | Severity |

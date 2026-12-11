@@ -102,7 +102,7 @@ proof text does not describe the code. No formal (machine-checked) proof exists.
 | Step | Data dependence | Status |
 |---|---|---|
 | Top-κ sparsification + 8-bit quantization | Function of the privatized update | VERIFIED (C `compression.py:24-110`) |
-| Error-feedback residual | **Shared buffer across clients** (one compressor, keys = parameter names: `hfl_trainer.py:498`, `compression.py:44-48, 69-73`); reset once per cloud round (`hfl_trainer.py:992`) | **INCONSISTENT** with M (`method.tex:204, 266`). Privacy: still post-processing (D). Utility/behavior: differs from the described algorithm |
+| Error-feedback residual | **Shared buffer across clients** (one compressor, keys = parameter names: `hfl_trainer.py:498`, `compression.py:44-48, 69-73`); reset once per cloud round (`hfl_trainer.py:992`) | Was INCONSISTENT with M; **manuscripts corrected 2026-12-12** to describe the shared buffer. Privacy: post-processing, since noise precedes the residual (`patient_dp.py:400`; `hfl_trainer.py:794` then `:837`). Utility effect of per-client feedback unmeasured |
 | Edge weights n_k / N_e | Static declared `n_train` under patient DP (`hfl_trainer.py:873-881`) | VERIFIED |
 | Cloud weights N_e / n | Static declared sizes (`hfl_trainer.py:969-971`) | VERIFIED |
 | ASWA and edge distillation (data-dependent) | Blocked under patient DP (`hfl_trainer.py:518-522`) | VERIFIED |
@@ -122,7 +122,7 @@ proof text does not describe the code. No formal (machine-checked) proof exists.
 
 Open points (also in `evidence/unresolved_questions.md`):
 
-- **Q-P1** The headline budget is written "ε ≤ 0.9 (1.0 including the
+- **Q-P1** (CLOSED 2026-12-12: both manuscripts now state per-population budgets.) The headline budget is written "ε ≤ 0.9 (1.0 including the
   conformal release)". The conformal threshold is computed on the
   **validation** cohort, which also selects the checkpoint with no noise. For
   training patients the threshold is post-processing (their ε stays 0.9); for

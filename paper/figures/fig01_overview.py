@@ -233,7 +233,7 @@ def main():
     ppx, ppw = zx + 0.12, 1.05
     rbox(ax, ppx, pby + 0.08, ppw, 0.70, CARD, LINE, r=0.05, zo=3)
     ax.text(ppx + ppw / 2, pby + 0.43, "post-processing:\n"
-            f"top-{SPARSITY:.0%} + 8-bit;\nresidual $e_k$ kept\nlocally",
+            f"top-{SPARSITY:.0%} + 8-bit;\nerror feedback on\nthe noisy update",
             fontsize=7, ha="center", va="center", linespacing=1.15, zorder=3.1)
     arrow(ax, (pbx, pby + 0.43), (ppx + ppw, pby + 0.43), lw=0.7, ms=5)
     # the only thing that leaves: out through the boundary, toward the edge

@@ -57,7 +57,7 @@ and are skipped, `compression.py:52-63`) is reduced to its top-κd coordinates
 (κ = 0.2), the values are uniformly quantized to 8 bits, and the
 sparsification residual is fed back into the next update.
 
-**Implementation note (INCONSISTENT with manuscript):** one `GradientCompressor`
+**Implementation note (was INCONSISTENT with the manuscript; manuscripts corrected 2026-12-12):** one `GradientCompressor`
 instance is created for the whole run (`hfl_trainer.py:498`) and its residual
 buffer is keyed by parameter name only (`compression.py:44-48, 69-73`), so the
 residual left by one client is added to the **next client's** update within a

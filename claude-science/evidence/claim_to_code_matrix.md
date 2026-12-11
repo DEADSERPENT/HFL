@@ -17,7 +17,7 @@ Status per `../09_REVIEW_PROTOCOL.md` §2.
 | CC10 | Accountant: privacy loss distribution (Gopi et al.) (`method.tex:172-173`) | `patient_dp.py:212-221` (Opacus `PRVAccountant`), headline argv `--accountant prv` | VERIFIED | Naming: PRV accountant |
 | CC11 | One accountant per client for the run (`method.tex` §IV-C) | `patient_dp.py:228-253`; `hfl_trainer.py:715-718` | VERIFIED | Test R6 (record path) passed |
 | CC12 | Aggregation weights are public constants (`method.tex:192-195`) | `hfl_trainer.py:873-881` (edge), `:969-971` (cloud) | VERIFIED | |
-| CC13 | Sparsification residual "accumulated locally and added to the next update" (`method.tex:204`, proof `:266`) | `hfl_trainer.py:498` (one compressor), `compression.py:44-48, 69-73` (keyed by parameter name), reset `hfl_trainer.py:992` | **INCONSISTENT** | Residual crosses clients within a cloud round; see `../audits/implementation_audit.md` I-1 |
+| CC13 | Sparsification residual "accumulated locally and added to the next update" (`method.tex:204`, proof `:266`) | `hfl_trainer.py:498` (one compressor), `compression.py:44-48, 69-73` (keyed by parameter name), reset `hfl_trainer.py:992` | VERIFIED (2026-12-12) | Manuscripts updated 2026-12-12 to describe the shared buffer (`method.tex` encoding paragraph and proof in both papers) |
 | CC14 | Top-κ sparsification and b-bit uniform quantization (Eq. quant) | `compression.py:24-110` | VERIFIED | κ = 0.2, b = 8 (`hfl_trainer.py:1392-1393`) |
 | CC15 | No cross-record operations (A3) | `hfl_mm_model.py:10, 21-52` (GroupNorm/LayerNorm) | VERIFIED | |
 | CC16 | Only the head is trained under DP; encoders frozen | `hfl_mm_model.py:217`; `patient_dp.py:320-323` | VERIFIED | |

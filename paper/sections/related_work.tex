@@ -30,7 +30,8 @@ limits how often the global model can be updated. Client--edge--cloud designs
 rounds of local aggregation before each round of central aggregation. HED-FL
 \cite{ref3} applies this principle to constrained deployments, clustering
 devices dynamically at the edge and extending the operational lifetime of an
-installation by avoiding long-range transmission. HCEF \cite{ref4} adds
+installation by avoiding long-range transmission. HCEF \cite{ref4}, in which
+several edge servers cooperate to coordinate training across many devices, adds
 heterogeneity awareness, adjusting per-device computation frequency and
 compression ratio online so that the slowest participant does not determine
 the round duration. Mhaisen \emph{et al.} \cite{ref5} optimize the assignment
@@ -75,9 +76,9 @@ calibration close in spirit to the per-client noise multipliers used here but
 defined for a participant's class distribution rather than an individual's
 records. Multimodal clinical systems add noise to the local updates of an
 EHR--ECG fusion model \cite{ref35} or give client-level guarantees for
-multimodal medical imaging \cite{ref36}. To our knowledge, none of these
-groups an individual's records before clipping or measures the cost of that
-unit. What is missing is a measurement of the
+multimodal medical imaging \cite{ref36}. In a non-exhaustive search we found
+none of these that groups an individual's records before clipping or measures
+the cost of that unit. What is missing is a measurement of the
 cost of the individual-level guarantee in the setting that most requires it.
 In clinical monitoring, every participant contributes many records, because a
 single episode of care yields many time-aligned windows. The conversion factor

@@ -95,7 +95,9 @@ meet this goal when $k_p > 1$. Public quantities are the architecture, the
 pretrained encoder parameters, all hyperparameters, the edge map, the declared client
 sizes $|\mathcal{P}_k|$ and $n_k$, and the input standardization constants,
 which are fixed before training and are public only when fitted on the
-disjoint pool (Table~\ref{tab:ledger}). The validation cohort, used to select the
+disjoint pool (Table~\ref{tab:ledger}). Client sizes are therefore part of the
+public setup: the guarantee concerns whether a patient is in a cohort of the
+declared size, and the sizes themselves are released. The validation cohort, used to select the
 reported checkpoint, is outside the guarantee, as is conventional
 \cite{ref6}; Section~\ref{sec:method:analysis} lists every release.
 

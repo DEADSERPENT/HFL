@@ -1,8 +1,7 @@
 # Verified References
 
-Generated mechanically from `PLDP/references.bib` on 2026-12-11 (37 entries;
-`ref25` and `ref26` appear in that order in the file). Fields are copied as
-written there; braces removed. **Status reflects what has been checked, not
+Generated mechanically from `PLDP/references.bib` (identical keys in `paper/references.bib`) on 2026-12-12 (38 entries).
+Fields are copied as written there; braces removed. **Status reflects what has been checked, not
 whether the entry is believed correct.** Nothing here was added from memory.
 
 | Key | Authors | Title | Venue | Year | Vol. | Pages | DOI | Status |
@@ -10,7 +9,7 @@ whether the entry is believed correct.** Nothing here was added from memory.
 | ref1 | H. B. McMahan and E. Moore and D. Ramage and S. Hampson and B. Ag\"uera y Arcas | Communication-efficient learning of deep networks from decentralized data | Proc. Int. Conf. Artificial Intelligence and Statistics (AISTATS) | 2017 |  | 1273--1282 |  | UNVERIFIED — metadata not checked in this package |
 | ref2 | L. Liu and J. Zhang and S. H. Song and K. B. Letaief | Client-edge-cloud hierarchical federated learning | Proc. IEEE Int. Conf. Communications (ICC) | 2020 |  |  |  | UNVERIFIED — metadata not checked in this package |
 | ref3 | F. De Rango and A. Guerrieri and P. Raimondo and G. Spezzano | HED-FL: A hierarchical, energy efficient, and dynamic approach for edge Federated Learning | Pervasive and Mobile Computing | 2023 | 92 | 101804 | 10.1016/j.pmcj.2023.101804 | PARTIALLY VERIFIED — checked against publisher/Crossref records 2026-10-19/29 by an earlier session; not re-checked here |
-| ref4 | Z. Zhang and Z. Gao and Y. Guo and Y. Gong | Heterogeneity-aware cooperative federated edge learning with adaptive computation and communication compression | IEEE Transactions on Mobile Computing | 2025 | 24 | 2073--2084 | 10.1109/TMC.2024.3492916 | PARTIALLY VERIFIED — checked against publisher/Crossref records 2026-10-19/29 by an earlier session; not re-checked here |
+| ref4 | Z. Zhang and Z. Gao and Y. Guo and Y. Gong | Heterogeneity-aware cooperative federated edge learning with adaptive computation and communication compression | IEEE Transactions on Mobile Computing | 2025 | 24 | 2073--2084 | 10.1109/TMC.2024.3492916 | PARTIALLY VERIFIED — DOI metadata checked 2026-10; 2026-12-12 abstract (Semantic Scholar) confirms several cooperating edge servers coordinating many devices, so the entry is the intended paper |
 | ref5 | N. Mhaisen and A. A. Abdellatif and A. Mohamed and A. Erbad and M. Guizani | Optimal user-edge assignment in hierarchical federated learning based on statistical properties and network topology constraints | IEEE Trans. Network Science and Engineering | 2022 | 9 | 55--66 |  | UNVERIFIED — metadata not checked in this package |
 | ref6 | M. Abadi and A. Chu and I. Goodfellow and H. B. McMahan and I. Mironov and K. Talwar and L. Zhang | Deep learning with differential privacy | Proc. ACM SIGSAC Conf. Computer and Communications Security (CCS) | 2016 |  | 308--318 |  | UNVERIFIED — metadata not checked in this package |
 | ref7 | I. Mironov | Rényi differential privacy | Proc. IEEE Computer Security Foundations Symp. (CSF) | 2017 |  | 263--275 |  | UNVERIFIED — metadata not checked in this package |
@@ -42,14 +41,16 @@ whether the entry is believed correct.** Nothing here was added from memory.
 | ref33 | S. Gopi and Y. T. Lee and L. Wutschitz | Numerical composition of differential privacy | Advances in Neural Information Processing Systems (NeurIPS) | 2021 |  | 11631--11642 |  | UNVERIFIED — metadata not checked in this package |
 | ref34 | S. Bao and S. Wu and B. Tanane and Y. Tao | Privacy-preserving communication compression and robust aggregation for hierarchical federated learning | Complex & Intelligent Systems | 2026 |  |  | 10.1007/s40747-026-02465-3 | UNVERIFIED — DOI present, not resolved here |
 | ref35 | M. R. Hasan and M. I. Ahmed and S. Saha and T. K. Ishika and H. A. Shoaib and M. J. Hossen | Multi-modal federated learning with differential privacy for privacy-preserving healthcare AI | Scientific Reports | 2026 | 16 | 21253 | 10.1038/s41598-026-51804-4 | UNVERIFIED — DOI present, not resolved here |
-| ref36 | A. Siva M and C. L. Chowdhary | Multi-modal personalized federated learning with adaptive differential privacy for medical image classification and a privacy-preserving approach | Scientific Reports | 2026 | 16 | 21743 | 10.1038/s41598-026-49896-z | UNVERIFIED — DOI present, not resolved here |
+| ref36 | A. S. M and C. L. Chowdhary | Multi-modal personalized federated learning with adaptive differential privacy for medical image classification and a privacy-preserving approach | Scientific Reports | 2026 | 16 | 21743 | 10.1038/s41598-026-49896-z | VERIFIED 2026-12-12 — Crossref: given name 'Adhi Siva', family name 'M'; author field corrected to 'A. S. M' |
 | ref37 | M. Rangwala and R. O. Sinnott and R. Buyya | Topology-aware differential privacy in hierarchical federated learning | arXiv:2506.19260 | 2025 |  |  |  | UNVERIFIED — metadata not checked in this package |
+| ref38 | B. Ghazi and P. Kamath and R. Kumar and P. Manurangsi and R. Meka and C. Zhang | User-level differential privacy with few examples per user | Advances in Neural Information Processing Systems (NeurIPS) | 2023 |  |  |  | VERIFIED 2026-12-12 — arXiv:2309.12500 (authors and title; NeurIPS 2023 per the arXiv comment); added 2026-12-12 |
 
 ## Summary
 
-- Entries: 37; with DOI: 8.
-- Five prior-art and dataset entries (ref3, ref4, ref9, ref10, ref21) were corrected in October 2026
-  (wrong titles for ref4, ref9, ref10; wrong first author and DOI for ref9).
+- Entries: 38; with DOI: 8.
+- 2026-10: ref3, ref4, ref9, ref10, ref21 corrected (wrong titles for ref4, ref9, ref10; wrong first author and DOI for ref9).
+- 2026-12-12: ref36 author corrected; ref38 (Ghazi et al.) added; ref4 confirmed as the intended paper (the external review's
+  claim that it is the wrong paper does not hold; only its description as purely hierarchical was loose and was reworded).
 - Every entry has a year; several conference entries have no pages or DOI. Verify each
   against Crossref or the publisher page before submission.
-- ref29 and ref37 are arXiv preprints; check whether a peer-reviewed version exists.
+- ref29 and ref37 are arXiv preprints; ref37 has a v3 (2026-08-19) with a revised abstract per the external review.

@@ -63,9 +63,14 @@ Two issues were found that need the authors' decision; they are recorded, not
 fixed, because fixing them would change original research files:
 
 1. **Error-feedback residual is shared across clients in the code**, while the
-   manuscript says it is "accumulated locally" (`audits/implementation_audit.md`, I-1).
-2. **The eICU A1 partition folder is tracked in git and pushed**, contrary to
+   manuscript said it was "accumulated locally" (`audits/implementation_audit.md`, I-1).
+   *2026-12-12: manuscripts corrected to describe the shared buffer.*
+2. **The eICU A1 partition folder was tracked in git and pushed**, contrary to
    the project's own data policy (`04_DATASETS_AND_ETHICS.md`, §5).
+   *2026-12-12: untracked and ignored; earlier history still contains it.*
+
+An external first review (2026-12-12) and the responses to it are recorded in
+`reports/2026-12-12_external_first_review.md`.
 
 ## Using it with Claude Science
 

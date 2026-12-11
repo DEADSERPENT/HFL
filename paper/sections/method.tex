@@ -465,9 +465,13 @@ A further component is adopted from established practice and is not claimed
 as a contribution. It reduces the transmitted payload. Each
 client update is sparsified by retaining only its largest-magnitude
 coordinates, and the retained values are uniformly quantized to a reduced bit
-width. The residual removed by sparsification is stored locally and added to
-the next round's update, so suppressed coordinates are transmitted later rather
-than lost. The encoding is applied after the privacy mechanism and is therefore
+width. The residual removed by sparsification is added to a later update
+(error feedback), so suppressed coordinates are transmitted later rather than
+lost. The residual is formed from the model change after the client's noisy
+steps. In our simulation one residual buffer, reset after every cloud round,
+carries each client's residual into the next client's update; a deployment
+would keep one buffer per client. The two forms may differ in utility, which
+we did not measure. The encoding is applied after the privacy mechanism and is therefore
 post-processing; by the post-processing property of differential privacy, it
 does not affect the guarantee and can be tuned for bandwidth alone.
 
@@ -780,8 +784,9 @@ Q(v) = v_{\min} + \operatorname{round}\!\Big(\frac{v - v_{\min}}{s}\Big)\, s .
 \tag{11}
 \label{eq:11}
 \end{equation}
-The residual $\Delta - \Delta^{\mathrm{sp}}$ is accumulated locally and added
-to the next round's update. Both operations act on the already-perturbed
+The residual $\Delta - \Delta^{\mathrm{sp}}$ is added to a later update (in
+the simulation through one buffer shared by successive clients within a cloud
+round; Section~\ref{sec:method:encoding}). Both operations act on the already-perturbed
 quantity of Eq.~\eqref{eq:5} and are therefore post-processing.
 
 
@@ -828,8 +833,8 @@ $\delta$. Because $\sigma_k$ is a function of the public $|\mathcal{P}_k|$ and
 $T_k$ only, using a different multiplier at each client releases nothing. \emph{Other clients.} By (A1) no other client accesses
 the records of $p$; its outputs are randomized functions of its own data,
 public quantities and messages already released, and therefore contribute no
-privacy loss with respect to $p$. \emph{The hierarchy.} Sparsification with a
-locally stored residual, quantization, edge and cloud averaging with the public
+privacy loss with respect to $p$. \emph{The hierarchy.} Sparsification with
+error feedback, whose residual is formed after the noise has been added, quantization, edge and cloud averaging with the public
 weights of Eqs.~\eqref{eq:8}--\eqref{eq:9}, and broadcast are functions of
 released outputs and public quantities, and selection on the validation cohort
 uses data disjoint from $p$ by (A1); all are post-processing.
@@ -863,7 +868,7 @@ $\Lambda = LD\sqrt{d\log(1/\delta)}/\varepsilon$.
 (i) The excess empirical risk of the record-level arm is at most
 $c_{\mathrm{rec}}\Lambda/(Pk)$ and that of the individual-level arm at most
 $c_{\mathrm{ind}}\Lambda/P$, with constants independent of $k$; both rates are
-tight in the worst case up to logarithmic factors. (ii) If both arms attain their rate with a common
+the standard private-ERM rates. (ii) If both arms attain their rate with a common
 constant $c$, the gap is $A(1 - 1/k)$ with $A = c\Lambda/P$.
 \end{proposition}
 
@@ -891,7 +896,9 @@ what would recover the cost. Additional records per individual reduce the
 variance of $\bar\ell_p$'s gradient, but a clipping bound fixed around zero
 cannot exploit this; mechanisms that clip around an estimate of the
 per-individual mean can, and attain user-level rates that improve with $k$
-\cite{ref32}. Rescaling the summed gradient by the record count, tested in
+\cite{ref32, ref38}. For the sum-then-clip estimator the form is a direct
+consequence of known rates rather than a new result: it describes this
+estimator, not patient-level privacy in general. Rescaling the summed gradient by the record count, tested in
 Section~\ref{sec:results:kscaling:nd}, is not such a mechanism.
 
 The theorem fixes what is and is not covered. On eICU and on the
@@ -902,12 +909,16 @@ holds per operation and extends to the person only by group privacy over at
 most $14$ cases, composed across clients for the $68$ training persons whose
 cases lie on two.
 
-\emph{Scope on eICU.} Clients are hospitals, and the stays of $2{,}177$ of $74{,}327$ training persons ($2.9\,\%$) lie at two to four hospitals, so in the source partition (A1) fails for them. The privacy-cost and end-to-end runs therefore use a partition in which each such person is moved, with all their records, to the hospital holding most of their stays ($49{,}939$ training records; likewise $509$ validation and $589$ test persons); no record is excluded and every split is unchanged. \emph{One hospital per person.} In that partition every training and validation person is held by one hospital, so (A1) holds and the guarantee is $\varepsilon_{\mathrm{train}} = 0.9$ for every training person, calibrated with the privacy loss distribution accountant; an independent recomputation for every client of every run, with the same sampling rates, step counts, noise multipliers and $\delta$, brackets it at $[0.880, 0.900]$ with a discretized privacy loss distribution and gives $0.974$ with the R\'enyi accountant, a looser conversion of the same mechanism used only as a conservative cross-check, and the evaluated conformal release adds $\varepsilon_{\mathrm{conf}} = 0.1$ once per person. \emph{Source partition.} The remaining eICU analyses (system objectives other than O2, scaling grid, clipping rule and prior systems) use the source partition, in which the per-client budget composes across the hospitals that hold a person: with the headline accountant, at most $1.32$, $1.64$ and $1.92$ for the $2{,}097$, $75$ and $5$ persons at two, three and four hospitals (R\'enyi: $1.42$, $1.77$, $2.08$), and at most $m\varepsilon$ in general; arms compared with each other share the partition. On the wearable deployment each client is one participant, and the
+\emph{Scope on eICU.} Clients are hospitals, and the stays of $2{,}177$ of $74{,}327$ training persons ($2.9\,\%$) lie at two to four hospitals, so in the source partition (A1) fails for them. The privacy-cost and end-to-end runs therefore use a partition in which each such person is moved, with all their records, to the hospital holding most of their stays ($49{,}939$ training records; likewise $509$ validation and $589$ test persons); no record is excluded and every split is unchanged. \emph{One hospital per person.} In that partition every training and validation person is held by one hospital, so (A1) holds and the guarantee is $\varepsilon_{\mathrm{train}} = 0.9$ for every training person, calibrated with the privacy loss distribution accountant; an independent recomputation for every client of every run, with the same sampling rates, step counts, noise multipliers and $\delta$, brackets it at $[0.880, 0.900]$ with a discretized privacy loss distribution and gives $0.974$ with the R\'enyi accountant, a looser conversion of the same mechanism used only as a conservative cross-check, and the evaluated conformal release spends $\varepsilon_{\mathrm{conf}} = 0.1$ on validation persons only. \emph{Source partition.} The remaining eICU analyses (system objectives other than O2, scaling grid, clipping rule and prior systems) use the source partition, in which the per-client budget composes across the hospitals that hold a person: with the headline accountant, at most $1.32$, $1.64$ and $1.92$ for the $2{,}097$, $75$ and $5$ persons at two, three and four hospitals (R\'enyi: $1.42$, $1.77$, $2.08$), and at most $m\varepsilon$ in general; arms compared with each other share the partition. On the wearable deployment each client is one participant, and the
 mechanism evaluated there is record-level; a person-level guarantee would
 require client-level privacy at the edge, which is not evaluated. Outside the
 guarantee are the validation cohort, which is used without noise for checkpoint
-selection, the input standardization constants, which are computed once from
-the training cohort, and the declared client sizes, which are treated as
+selection and for the balanced-accuracy threshold chosen by Youden's index (the evaluated conformal threshold also touches only this cohort, so
+$\varepsilon_{\mathrm{conf}}$ bounds that one release but gives it no overall
+guarantee, and budgets of the two populations are not added), the input standardization constants, which are computed once from
+the training cohort, the hyperparameters, which were not selected by a private
+procedure, so any influence of the study cohorts on their choice is outside the
+guarantee, and the declared client sizes, which are treated as
 public, as is conventional for privately trained models \cite{ref6}. Adding or
 removing a patient changes the realized cohort but not the mechanism, because
 every parameter is fixed by the declared sizes before training; this is the
@@ -935,17 +946,17 @@ themselves establish the guarantee.
 \toprule
 Configuration & Unit & Encoders / standardization & Accounting & Guarantee covers \\
 \midrule
-eICU, headline (one hospital per person) & patient & disjoint / training cohort & $\sigma_k$, PLD; $0.9 + 0.1$ & training transcript \\
-eICU, pool-fitted constants (one hospital per person) & patient & disjoint / public pool & $\sigma_k$, PLD; $0.9 + 0.1$ & end to end \\
-VitalDB, person-level headline & person & oracle / training cohort & $\sigma_k$, PLD; $0.9 + 0.1$ & transcript; (A2) violated \\
-VitalDB, disjoint encoders (case-level) & surgical case & disjoint / training cohort & $\sigma_k$, PLD; $0.9 + 0.1$ & transcript, per case \\
-VitalDB, cost of the unit and audit (person-level) & person vs record & oracle / training cohort & $\sigma_{\max}$, RDP; $1.0 + 0.5$ & training transcript \\
-Scaling grids, clipping rule (VitalDB case-level; eICU) & individual vs record & oracle (VitalDB), disjoint (eICU) / training & $\sigma_{\max}$, RDP; $0.8$--$1.0 + 0.2$--$0.5$ & training transcript$^{\ddagger}$ \\
-eICU, prior systems (source partition) & patient & disjoint / training cohort & $\sigma_k$, PLD; $0.9 + 0.1$ & training transcript$^{\ddagger}$ \\
-WEAR & record (= participant) & oracle / training cohort & record-level; $0.766 + 0.2$ & transcript, per record \\
+eICU, headline (one hospital per person) & patient & disjoint / training cohort & $\sigma_k$, PLD; $0.9$ / $0.1$ & training transcript \\
+eICU, pool-fitted constants (one hospital per person) & patient & disjoint / public pool & $\sigma_k$, PLD; $0.9$ / $0.1$ & end to end \\
+VitalDB, person-level headline & person & oracle / training cohort & $\sigma_k$, PLD; $0.9$ / $0.1$ & transcript; (A2) violated \\
+VitalDB, disjoint encoders (case-level) & surgical case & disjoint / training cohort & $\sigma_k$, PLD; $0.9$ / $0.1$ & transcript, per case \\
+VitalDB, cost of the unit and audit (person-level) & person vs record & oracle / training cohort & $\sigma_{\max}$, RDP; $1.0$ / $0.5$ & training transcript \\
+Scaling grids, clipping rule (VitalDB case-level; eICU) & individual vs record & oracle (VitalDB), disjoint (eICU) / training & $\sigma_{\max}$, RDP; $0.8$--$1.0$ / $0.2$--$0.5$ & training transcript$^{\ddagger}$ \\
+eICU, prior systems (source partition) & patient & disjoint / training cohort & $\sigma_k$, PLD; $0.9$ / $0.1$ & training transcript$^{\ddagger}$ \\
+WEAR & record (= participant) & oracle / training cohort & record-level; $0.766$ / $0.2$ & transcript, per record \\
 \bottomrule
 \end{tabular}
-\par\vspace{3pt}\parbox{\linewidth}{\footnotesize Unit: neighboring datasets differ by all records of one patient, person or case, or by one record; ``vs'' marks a comparison of two arms. Accounting: $\varepsilon_{\mathrm{train}} + \varepsilon_{\mathrm{conf}}$ at $\delta = 10^{-5}$; $\sigma_k$, per-client multipliers; $\sigma_{\max}$, one worst-client multiplier; PLD, privacy-loss-distribution accountant; RDP, R\'enyi accountant. The conformal release was evaluated and is not part of the deployed system. Arms compared with each other share one configuration. Other analyses (recipe, ablation, fusion, attribution) are labeled with their partition and mechanism in Section~\ref{sec:results}. $^{\ddagger}$eICU on the source partition: for the $97.1\,\%$ of training persons at one hospital; the $2.9\,\%$ at two to four hospitals compose the mechanisms of those hospitals ($\varepsilon_{\mathrm{train}} \le 1.32$--$1.92$ with $\sigma_k$ and PLD).}
+\par\vspace{3pt}\parbox{\linewidth}{\footnotesize Unit: neighboring datasets differ by all records of one patient, person or case, or by one record; ``vs'' marks a comparison of two arms. Accounting: $\varepsilon_{\mathrm{train}}$ (training patients) / $\varepsilon_{\mathrm{conf}}$ (conformal release, validation patients; not added) at $\delta = 10^{-5}$; $\sigma_k$, per-client multipliers; $\sigma_{\max}$, one worst-client multiplier; PLD, privacy-loss-distribution accountant; RDP, R\'enyi accountant. The conformal release was evaluated and is not part of the deployed system. Arms compared with each other share one configuration. Other analyses (recipe, ablation, fusion, attribution) are labeled with their partition and mechanism in Section~\ref{sec:results}. $^{\ddagger}$eICU on the source partition: for the $97.1\,\%$ of training persons at one hospital; the $2.9\,\%$ at two to four hospitals compose the mechanisms of those hospitals ($\varepsilon_{\mathrm{train}} \le 1.32$--$1.92$ with $\sigma_k$ and PLD).}
 \end{table*}
 
 Finally, the audit statistic of Section~\ref{sec:method:mia} is the

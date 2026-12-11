@@ -1,27 +1,25 @@
 \begin{abstract}
 Hierarchical federated learning keeps Internet-of-Things data local, but its
-differential-privacy guarantee protects single records, whereas clinical
-deployments must protect patients, who contribute many records.
-This paper proposes a client--edge--cloud framework whose privacy unit is the
+differential privacy protects single records, whereas clinical deployments
+must protect patients, who contribute many.
+We propose a client--edge--cloud framework whose privacy unit is the
 patient: each client sums a patient's gradients before clipping, calibrates
-noise to its population and accounts for every hierarchical release. The
-guarantee is proved for the training transcript and, with public encoders and
-standardization constants, holds end to end (eICU). Evaluated on VitalDB,
-$187$ eICU hospitals and wearable data at a training budget
-$\varepsilon \le 0.9$ ($1.0$ including the conformal release; $0.766$ at record
-level on WEAR), the framework reduces uplink traffic by $90.8$--$96.1\,\%$ and
+noise to its population and accounts for every hierarchical release. It
+holds end to end only on eICU, with encoders and standardization fitted on a
+disjoint pool. Evaluated on VitalDB, $187$ eICU hospitals and wearable data at a
+training budget $\varepsilon \le 0.9$ for training patients ($0.766$ at
+record level on WEAR), the framework reduces uplink traffic by $90.8$--$96.1\,\%$ and
 modeled energy per round by $72.3$--$79.6\,\%$, with $95$th-percentile
 workstation-CPU inference latency of at most $2.3$~ms. On person-partitioned
-VitalDB the guarantee costs no utility (area under the receiver operating
-characteristic curve, AUROC, $0.832$ vs.\ $0.820$ non-private); on eICU it costs
-$3.1$ AUROC points, and $3.9$ end to end. Against re-implemented hierarchical
-and private baselines it uploads $2.2$--$4.0$ times less and leaks less in the
+VitalDB the private head is not worse than the non-private one (area under the
+receiver operating characteristic curve, AUROC, $0.832$ vs.\ $0.820$); on eICU
+the guarantee costs $3.1$ AUROC points, $3.9$ end to end, above a
+two-point target. Against re-implemented baselines it uploads $2.2$--$4.0$ times less and leaks less in the
 VitalDB audit, trading accuracy against the non-private hierarchical
-baseline on eICU ($0.794$ vs.\ $0.825$) for a formal guarantee. Further, on VitalDB
-and WEAR,
-pretrained initialization, not head-only noise, makes a strict budget
-survivable, and on VitalDB the patient-unit cost follows $A(1 - 1/k)$ in records per
-patient $k$. A membership-inference audit with a positive control finds
+baseline on eICU ($0.794$ vs.\ $0.825$) for a formal guarantee. With oracle
+encoders on VitalDB and WEAR, pretrained initialization, not head-only noise,
+makes a strict budget survivable; on VitalDB the patient-unit cost follows the
+$A(1 - 1/k)$ pattern of sum-then-clip training ($k$ records per patient). A membership-inference audit with a positive control finds
 record-level training above its difficulty floor (attack AUC $0.576$) and
 patient-level training at it ($0.503$).
 \end{abstract}
