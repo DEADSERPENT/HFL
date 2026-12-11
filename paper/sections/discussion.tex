@@ -307,10 +307,17 @@ spread, but the near-zero difference between the two pretrained arms is
 bounded rather than measured, and the supported conclusion is that restricting
 the privatized subset has no detectable effect at this power.
 
-\textbf{Intervals reflect seeds, not test sampling.} Every interval is over
-training seeds on a fixed test set. It does not reflect which patients, or on
-the external corpus which hospitals, were sampled for testing; patient- and
-hospital-level bootstrap intervals were not computed.
+\textbf{Intervals are over seeds; test sampling changes no verdict.} The main
+intervals are over training seeds on a fixed test set. A bootstrap that also
+resamples test patients or hospitals (Section~\ref{sec:results:robust})
+leaves every verdict unchanged but no longer resolves the VitalDB gain.
+
+\textbf{The private models need recalibration, and eICU is not a clinical
+case for private learning.} The private models underestimate risk, which is
+why they predict the majority class at a threshold of $0.5$; recalibration on
+the validation cohort would be a further release outside the guarantee unless
+done privately. On eICU the APACHE score alone matches the non-private model
+and exceeds the private one, and it needs no training on the cohort.
 
 \textbf{Error feedback is simulated with a shared buffer.} The simulation
 carries the sparsification residual from one client to the next within a cloud

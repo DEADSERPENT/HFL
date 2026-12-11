@@ -269,7 +269,9 @@ private mechanism is $(k\varepsilon,\,k e^{(k-1)\varepsilon}\delta)$-differentia
 private for groups of size $k$ \cite{ref8}. Applied at the mean group size of
 this cohort, this conversion turns a nominal $\varepsilon = 1$ into
 $\varepsilon \approx 8$ with $\delta \approx 9 \times 10^{-2}$, which does not
-support a clinical claim. The gap between the two units is illustrated in
+support a clinical claim. The guarantee must hold for the largest group, not
+the mean: with up to $64$ records per patient entering training, the bound
+becomes $\varepsilon = 64$ with $\delta > 1$, which is vacuous. The gap between the two units is illustrated in
 Fig.~\ref{fig:sensitivity}.
 
 Whether the two units differ depends on the deployment. When each client

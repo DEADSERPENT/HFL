@@ -30,10 +30,11 @@ unit is clipped. In a sensing deployment that unit is a short window of
 signal, not a person, and every patient contributes many windows. A
 record-level guarantee therefore answers whether a particular window was used,
 whereas a clinical deployment must answer whether a particular
-\emph{patient} was. Group privacy \cite{ref8} relates the two, but at the
-group sizes found in our data it turns a nominal $\varepsilon = 1$ into
-$\varepsilon \approx 8$ with $\delta \approx 0.09$, which supports no clinical
-claim.
+\emph{patient} was. Group privacy \cite{ref8} relates the two, but even at the
+mean group size of our surgical cohort (eight records) it turns a nominal
+$\varepsilon = 1$ into $\varepsilon \approx 8$ with $\delta \approx 0.09$, and
+at the largest groups that enter training (up to $64$ records per patient) the
+bound is vacuous; neither supports a clinical claim.
 
 Existing work has addressed communication efficiency, privacy and multimodal
 learning largely separately. The review in Section~\ref{sec:related}

@@ -188,9 +188,13 @@ $0.8318$ in area under the ROC curve against $0.8200$ for the reference, a
 change of $-1.18$ points $[-1.63, -0.73]$ ($p = 0.002$); average precision
 changes by $-3.47$ points $[-6.33, -0.61]$ and balanced accuracy by $-0.31$
 points $[-1.23, +0.62]$, negative values favoring the private model. The
-objective is met. The gain is consistent with regularization of the compact
-head by clipping and noise, which the case-level ablation suggests
-(Section~\ref{sec:results:ablation}) but this experiment does not isolate; on the case-level partition the change was $-0.90$ points
+objective is met. With test patients also resampled the interval is
+$[-2.95, +0.49]$ (Section~\ref{sec:results:robust}): non-inferiority holds,
+but the gain is not resolved. The apparent gain is consistent with
+regularization of the compact head by clipping and noise, and with an
+overconfident non-private reference, which the case-level ablation
+(Section~\ref{sec:results:ablation}) and the calibration analysis suggest but
+this experiment does not isolate; on the case-level partition the change was $-0.90$ points
 $[-1.82, +0.02]$.
 
 On the external deployment a cost is resolved. The area under the ROC curve
@@ -224,6 +228,74 @@ accuracy is $1.967$ pp with an interval of $[1.760, 2.173]$ over fifteen seeds.
 The interval spans the $2$ pp threshold, so this objective is
 \emph{inconclusive}. The seed count was fixed in advance and was not increased
 after inspecting the interval.
+
+\subsubsection{Robustness: test sampling, calibration and reference scores}
+\label{sec:results:robust}
+The verdicts hold when test patients and hospitals are
+resampled; the private models rank patients without overconfidence but
+underestimate risk; and on eICU the private model does not reach the APACHE
+score, which needs no training on the cohort.
+
+\begin{table}[!t]
+\centering
+\caption{Robustness of the headline comparison}
+\label{tab:robust}
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{lccc}
+\toprule
+& VitalDB & eICU & eICU e2e \\
+\midrule
+Cost: seeds     & $[-1.63, -0.73]$ & $[1.55, 4.65]$ & $[2.60, 5.17]$ \\
+Cost: +patients & $[-2.95, +0.49]$ & $[1.84, 4.29]$ & $[2.63, 5.29]$ \\
+Cost: +hospitals & --               & $[1.80, 4.43]$ & $[2.73, 5.20]$ \\
+O2b verdict             & met & inconclusive & missed \\
+\midrule
+Brier, DP / no DP & $0.187$ / $0.181$ & $0.041$ / $0.036$ & $0.042$ / $0.036$ \\
+Mean risk, DP / no DP & $0.001$ / $0.136$ & $0.010$ / $0.030$ & $0.002$ / $0.022$ \\
+Prevalence              & $0.189$ & $0.042$ & $0.042$ \\
+Cal.\ slope, DP / no DP & $0.84$ / $0.16$ & $1.07$ / $0.75$ & $1.23$ / $0.67$ \\
+\midrule
+Reference AUROC & $0.748^{a}$ & $0.821^{b}$ & $0.821^{b}$ \\
+\bottomrule
+\end{tabular}
+\par\vspace{3pt}\parbox{\linewidth}{\footnotesize e2e: end to end. Cost: AUROC points, non-private minus private, 95\,\% intervals; +patients (+hospitals) also resamples the test persons (hospitals) with the five seeds, $2000$ replicates. DP / no DP: private / non-private model. Reference: no privacy. Calibration on the test windows, mean over seeds. $^{a}$Logistic regression on the $34$ preoperative variables, fitted on the pooled training split. $^{b}$APACHE score alone. All values from inference on the saved checkpoints, each of which reproduces its recorded AUROC.}
+\end{table}
+
+\emph{Uncertainty over the test population.} The intervals above are over
+training seeds on a fixed test set. A two-level bootstrap that resamples both
+the seeds and the test persons, and on eICU alternatively the test hospitals,
+recomputes the paired cost (Table~\ref{tab:robust}). The eICU verdicts are
+unchanged: inconclusive for the training transcript ($[1.84, 4.29]$ over
+patients, $[1.80, 4.43]$ over hospitals) and missed end to end
+($[2.63, 5.29]$, $[2.73, 5.20]$). On VitalDB non-inferiority holds, but the
+interval, $[-2.95, +0.49]$, now contains zero: the gain of the private model is
+not resolved once test sampling is included.
+
+\emph{Calibration.} Both private models underestimate risk: on VitalDB the
+mean predicted risk is $0.001$ against a prevalence of $0.189$, and on eICU
+$0.010$ against $0.042$, which is why they predict the majority class at a
+threshold of $0.5$. Their calibration slopes ($0.84$--$1.23$) show that the
+ranking is not overconfident; the miscalibration is a shift in level, not in
+spread, and the Brier score is worse by $0.005$--$0.006$ (resolved on every
+arm). The non-private VitalDB model is strongly overconfident (slope $0.16$),
+which suggests that the non-private reference overfits and is consistent with
+reading the private model's advantage as regularization. Any clinical use of
+the private models would require recalibration; done on the validation
+cohort, that is a further release outside the guarantee unless it is itself
+private.
+
+\emph{Reference scores.} On VitalDB a preoperative logistic regression
+reaches $0.748$ $[0.707, 0.789]$, and the private model exceeds it by
+$0.083$ $[0.046, 0.119]$: the intraoperative signals carry information the
+preoperative record does not. On eICU the APACHE score alone reaches $0.821$
+$[0.807, 0.835]$ on the same test windows. The non-private model does not
+exceed it ($+0.003$ $[-0.003, +0.009]$), and the private model falls
+$0.028$ $[0.021, 0.036]$ below it. APACHE is an externally developed score;
+applying it needs no training on the cohort and spends no privacy budget. On
+this task, therefore, private learning is not worth its cost, and eICU serves
+here as a large multi-hospital test bed for the cost of the patient unit, not
+as a clinical model.
 
 \subsubsection{Quality of service}
 Table~\ref{tab:latency} decomposes the inference latency. The threshold step

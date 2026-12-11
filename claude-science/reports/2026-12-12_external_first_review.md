@@ -24,16 +24,16 @@ Status words as in `../09_REVIEW_PROTOCOL.md` §2.
 | 2b | Standardization constants fit on training data (VitalDB, WEAR) are not private | Agree; already in the ledger | Abstract and conclusion now say the guarantee is end to end only on eICU | Done in text; re-run with pool constants **not** done (needs training) |
 | 2c | Client sizes \|P_k\| determine q_k, T_k, σ_k | Already handled: declared sizes are public (A2; `PLDP/sections/method.tex` "Adjacency and public sizes") | Threat model now states it explicitly | Done in text |
 | 3 | Is noise added before the shared error-feedback residual? | **Yes**: noise in every step (`patient_dp.py:400`), delta and residual formed afterwards (`hfl_trainer.py:794` then `:837`) | Both papers describe the shared buffer and the post-processing argument; Fig. 1 relabeled; limitation added | Settled |
-| 4 | Weak non-private baseline; AUROCs below published benchmarks; add an APACHE-only baseline | Plausible. Note: admission-only stream (incl. APACHE) scored 0.8221 on eICU, close to the full non-private model | None yet | OPEN — APACHE-only needs no training; tuning baselines needs training |
-| 5 | Calibration (Brier, slope) missing; majority-class collapse | Agree | None yet; checkpoints (`ckpt.pt` per seed) allow inference-only analysis | OPEN |
-| 6 | Seed-only intervals; add patient- and hospital-level bootstrap | Agree | None yet; inference-only | OPEN |
+| 4 | Weak non-private baseline; AUROCs below published benchmarks; add an APACHE-only baseline | Plausible. Note: admission-only stream (incl. APACHE) scored 0.8221 on eICU, close to the full non-private model | None yet | OPEN — APACHE-only needs no training; tuning baselines needs training | APACHE-only done 2026-12-12 (0.821; non-private model +0.003 unresolved, private −0.028); baseline tuning OPEN (needs training) 
+| 5 | Calibration (Brier, slope) missing; majority-class collapse | Agree | None yet; checkpoints (`ckpt.pt` per seed) allow inference-only analysis | OPEN | Done 2026-12-12 (private models underestimate risk; slopes 0.84–1.23; non-private VitalDB slope 0.16) 
+| 6 | Seed-only intervals; add patient- and hospital-level bootstrap | Agree | None yet; inference-only | OPEN | Done 2026-12-12 (patient and hospital bootstrap; verdicts unchanged) 
 | 7 | k-law: present as sum-then-clip pattern; eICU 1/9 and failed control in main text | Agree; the failed control was already in the main text (`PLDP/sections/results.tex:346`) | Both papers: "pattern of sum-then-clip training", ref38 added, "direct consequence of known rates" | Done in text |
 | 8a | Zhang 2025 TMC is the wrong paper | **Disagree**: DOI, title and authors match; the abstract describes several cooperating edge servers (multi-tier) | Description changed to "hierarchical and edge-based" / "edge servers cooperate" | Done in text |
 | 8b | Siva M author name | Agree: Crossref given "Adhi Siva", family "M" | Corrected to "A. S. M" in both .bib files | Done |
 | 8c | Classic references unchecked | Agree | None | OPEN |
-| — | LiRA positive control interval includes its floor | Correct (0.605 [0.528, 0.681] vs floor 0.553) | Not yet stated explicitly | OPEN (wording) |
-| — | Fusion: 5/5 positive gives sign-test p = 0.0625 | Correct | Not yet reported | OPEN (wording) |
-| — | Worst-case group size (up to 64 records) for the group-privacy comparison | Correct | Not yet reported | OPEN (wording) |
+| — | LiRA positive control interval includes its floor | Correct (0.605 [0.528, 0.681] vs floor 0.553) | Interval and floor stated in `PLDP/` results (already disclosed in both) | Done in text |
+| — | Fusion: 5/5 positive gives sign-test p = 0.0625 | Correct | Signed-rank p = 0.0625 reported in both papers | Done in text |
+| — | Worst-case group size (up to 64 records) for the group-privacy comparison | Correct | Both papers: mean (k = 8) and worst case (64, vacuous) | Done in text |
 | — | Ethics/data-use statement; AI-use disclosure; clean-commit reruns | Agree (`../evidence/unresolved_questions.md` Q-E1, Q-A1, Q-R1) | None | OPEN (authors) |
 
 ## Verification after the rewrite (2026-12-12)

@@ -39,7 +39,11 @@ record level. On the first clinical deployment, partitioned by person, the
 private head matches its non-private counterpart; the guarantee costs $3.1$ points
 of area under the ROC curve $[1.6, 4.6]$ on the external one, inconclusive
 against the two-point target, and $3.9$ $[2.6, 5.2]$ end to end, which misses
-it. Uplink traffic is reduced
+it. These verdicts hold when test patients and hospitals are resampled. The
+private models rank patients without overconfidence but underestimate risk,
+and on the external corpus the APACHE score, which needs no training on the
+cohort, exceeds the private model, so that corpus measures the price of the
+guarantee rather than a clinical benefit. Uplink traffic is reduced
 by $90.8\,\%$, $96.1\,\%$ and $92.3\,\%$, modeled energy per round by
 $72.3\,\%$, $76.8\,\%$ and $79.6\,\%$, and the 95th-percentile inference
 latency on a workstation CPU is $2.3$, $0.75$ and $0.24$~ms against a requirement of $100$~ms. At $187$

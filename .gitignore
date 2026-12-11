@@ -197,3 +197,7 @@ paper/*.out
 # per-hospital counts in partition_meta.json are derived from DUA-protected data.
 # The rule above named only partitions/eicu/; eicu_a1/ was committed in e81251b.
 SIMULATORS/data/processed/partitions/eicu*/
+
+# Per-window predictions cached by scripts/checkpoint_analyses.py: derived
+# from restricted eICU data (and per-patient VitalDB). Never commit.
+SIMULATORS/data/processed/_pred_cache/

@@ -12,7 +12,11 @@ the patient-level guarantee proved affordable only in part (RQ1): on
 VitalDB, partitioned by person, the private head matches its non-private
 counterpart, whereas on eICU the guarantee costs $3.1$ AUROC points
 $[1.6, 4.6]$, and $3.9$ $[2.6, 5.2]$ in the only configuration that is
-private end to end, a cost set by the smallest hospitals. On VitalDB
+private end to end, a cost set by the smallest hospitals. These verdicts hold
+when test patients and hospitals are resampled. The private models rank
+patients without overconfidence but underestimate risk, and on eICU the APACHE
+score, which needs no training on the cohort, exceeds the private model, so
+that corpus measures the price of the guarantee rather than a clinical benefit. On VitalDB
 its price follows the $A(1-1/k)$ pattern of sum-then-clip training in records
 per individual and vanishes where the two units coincide; on eICU the shape
 transfers at about one ninth of the forecast magnitude (RQ2). With oracle encoders, robustness to a strict budget comes from pretrained

@@ -262,6 +262,27 @@ def group_c():
          if e == "0.5" and {"full", "full_pre"} <= v.keys()]
     claim("initialization effect at eps 0.5", f"{statistics.mean(d):.3f}", "epsilon_sweep", "conclusion")
 
+    # inference-only robustness analyses (checkpoint_analyses.json)
+    ca = load(P5 / "checkpoint_analyses" / "checkpoint_analyses.json")
+    for arm, cl in (("vitaldb_person", ("person",)), ("eicu_a1", ("person", "hospital")),
+                    ("eicu_a1_poolnorm", ("person", "hospital"))):
+        for c in cl:
+            lo, hi = ca["arms"][arm]["bootstrap"][c]["cost_pts_ci"]
+            claim(f"{arm} bootstrap ({c}) CI low", f"{lo:.2f}", "checkpoint_analyses", "results")
+            claim(f"{arm} bootstrap ({c}) CI high", f"{hi:.2f}", "checkpoint_analyses", "results")
+        cal = ca["arms"][arm]["calibration"]
+        for k in ("dp", "nodp"):
+            claim(f"{arm} {k} Brier", f"{cal[k]['brier']['mean']:.3f}", "checkpoint_analyses", "results")
+            claim(f"{arm} {k} calibration slope", f"{cal[k]['cal_slope']['mean']:.2f}", "checkpoint_analyses", "results")
+    ref = ca["references"]
+    claim("eICU APACHE-only AUROC", f"{ref['eicu_a1']['apache_only_auroc']:.3f}", "checkpoint_analyses", "results")
+    claim("VitalDB preoperative logistic regression AUROC", f"{ref['vitaldb_person']['modalityB_logreg_auroc']:.3f}",
+          "checkpoint_analyses", "results")
+    check("C", "verdicts unchanged by the test-sampling bootstrap",
+          ca["arms"]["eicu_a1"]["bootstrap"]["person"]["verdict_vs_2pts"] == "INCONCLUSIVE"
+          and ca["arms"]["eicu_a1_poolnorm"]["bootstrap"]["person"]["verdict_vs_2pts"] == "FAIL"
+          and ca["arms"]["vitaldb_person"]["bootstrap"]["person"]["verdict_vs_2pts"] == "PASS")
+
     # fusion balance test (fusbal_test_n0.4.json)
     f = load(P5 / "fusbal_test_n0.4.json")
     claim("eICU titrated fusion gain", f"{f['fusion_gain_auroc']:.4f}", "fusbal_test", "results")

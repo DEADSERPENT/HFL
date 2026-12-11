@@ -155,6 +155,29 @@ Source `phase5/baselines_lit/{vitaldb_person,eicu}/lit_paired.json` (verified).
 
 FL2DP was not run on eICU (≈ 2 GPU-days per seed); no eICU LiRA for baselines.
 
+## 9a. Robustness from the saved checkpoints (2026-12-12, inference only)
+
+Source `phase5/checkpoint_analyses/checkpoint_analyses.json`, driver
+`SIMULATORS/scripts/checkpoint_analyses.py` (every checkpoint reproduced its
+recorded AUROC before analysis; per-window predictions cached in the
+git-ignored `SIMULATORS/data/processed/_pred_cache/`). In both papers'
+robustness table; checked by `PLDP/validate_paper.py`.
+
+| | VitalDB person | eICU A1 | eICU A1 end to end |
+|---|---|---|---|
+| Cost, seeds only | [−1.63, −0.73] | [1.55, 4.65] | [2.60, 5.17] |
+| Cost, seeds + persons (2000 reps) | [−2.95, +0.49] | [1.84, 4.29] | [2.63, 5.29] |
+| Cost, seeds + hospitals | — | [1.80, 4.43] | [2.73, 5.20] |
+| Verdict | met (gain **not** resolved) | inconclusive | missed |
+| Brier DP / no DP | 0.187 / 0.181 | 0.041 / 0.036 | 0.042 / 0.036 |
+| Mean predicted risk DP / no DP (prevalence) | 0.001 / 0.136 (0.189) | 0.010 / 0.030 (0.042) | 0.002 / 0.022 (0.042) |
+| Calibration slope DP / no DP | 0.84 / 0.16 | 1.07 / 0.75 | 1.23 / 0.67 |
+| Reference AUROC, no DP | preop logistic regression 0.748 [0.707, 0.789] | APACHE alone 0.821 [0.807, 0.835] | — |
+
+On eICU the non-private model does not exceed APACHE (+0.003 [−0.003, +0.009])
+and the private model is below it (−0.028 [−0.036, −0.021]). On VitalDB the
+private model exceeds the preoperative regression by +0.083 [0.046, 0.119].
+
 ## 10. Failed, inconclusive and refuted results (complete list)
 
 | Result | Status |
@@ -172,6 +195,9 @@ FL2DP was not run on eICU (≈ 2 GPU-days per seed); no eICU LiRA for baselines.
 | INT8 inference | rejected (P95 2.30 → 17.34 ms) |
 | eICU fusion, natural | null (+0.0020) |
 | eICU vs HED-FL accuracy | PP-HFM worse (price of the guarantee) |
+| eICU private model vs APACHE score alone | private model 0.028 AUROC below a score that needs no training |
+| VitalDB "private better than non-private" | not resolved once test patients are resampled |
+| Calibration of private models | risk strongly underestimated; recalibration needed |
 
 Seeds: 5 for privacy cost, baselines, audit (control 3); 3 for scaling grids,
 recipe sweep, ablation. Seed counts were fixed before each comparison.

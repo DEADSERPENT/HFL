@@ -87,10 +87,13 @@ privacy cost, the cost of the unit, the baseline comparison and the audit are
 case-level, covering persons with several operations only by group privacy;
 WEAR is record-level; the eICU source partition is qualified in
 Section~\ref{sec:method:analysis}; and the validation cohort selects
-checkpoints without noise. \emph{Uncertainty.} Intervals are over training
-seeds on a fixed test set; they do not reflect which patients, or for eICU
-which hospitals, were sampled for testing, and patient- or hospital-level
-bootstrap intervals were not computed. \emph{Power.} The scaling grids and the recipe
+checkpoints without noise. \emph{Uncertainty and calibration.} The main intervals are over training
+seeds; a bootstrap that also resamples test patients or hospitals leaves every
+verdict unchanged but no longer resolves the VitalDB gain
+(Section~\ref{sec:results:robust}). The private models underestimate risk
+and would need recalibration before any threshold-based use, and on eICU the
+APACHE score alone matches the non-private model and exceeds the private
+one. \emph{Power.} The scaling grids and the recipe
 sweep use three seeds, and resolving the eICU gaps of
 Table~\ref{tab:kscaling} would need about twenty-five. The audit (sixteen
 shadows, VitalDB only) cannot resolve a $0.1\,\%$ false-positive rate; it
