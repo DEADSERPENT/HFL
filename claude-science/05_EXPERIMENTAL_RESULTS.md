@@ -53,8 +53,13 @@ At the default 0.5 threshold the private model predicts the majority class on
 every VitalDB seed and four of five eICU seeds, so accuracy measures the
 threshold; AUROC is the pre-declared primary measure.
 
-Cause of the eICU cost (manuscript): the smallest hospitals sample every
-patient every step (q_k = 1) and carry the largest multipliers (σ up to 29.3).
+Where the eICU cost falls (2026-12-12, `phase5/checkpoint_analyses/eicu_hospital_analysis.json`,
+driver `SIMULATORS/scripts/eicu_hospital_analysis.py`, inference only): on test patients of the
+smallest quarter of hospitals (12–120 persons) the cost is 10.2 [4.2, 16.7] AUROC points, against
+0.5 [−2.6, +3.5], 3.8 [1.6, 6.2] and 2.9 [1.5, 4.5]. Their noise share in the global model is
+0.2 % (weight 3.5 %); the largest quarter's is 90 % (weight 64 %); the 23 q_k = 1 hospitals
+contribute 0.1 %. The earlier explanation "the smallest hospitals set the cost through their noise"
+is therefore corrected: the cost falls on their patients, not through their noise. Causality untested.
 
 ## 3. Cost of the unit (record vs. patient, matched ε = 1, VitalDB, 5 seeds)
 

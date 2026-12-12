@@ -153,8 +153,9 @@ $0.8239$ to $0.7929$, by $3.10$ points $[1.55, 4.65]$; the interval spans the
 two-point target, so O2b is inconclusive under the prespecified interval
 criterion at five seeds, although the point estimate exceeds the target. AUPRC falls by $1.84$ $[1.60, 2.08]$, spanning the
 threshold, and balanced accuracy by $0.33$ $[-0.22, +0.88]$, which meets it.
-The cost is set by the smallest hospitals, which sample every patient at every
-step and carry the largest multipliers.
+The cost falls mostly on the patients of the smallest hospitals, although
+their noise contributes little to the global model
+(Section~\ref{sec:results:robust}).
 \emph{eICU, end to end.} With standardization constants
 fitted on the disjoint pool and encoders pretrained in those units, so that
 the guarantee holds end to end, the eICU cost is $3.88$ points
@@ -245,6 +246,22 @@ reading the private model's advantage as regularization. Any clinical use of
 the private models would require recalibration; done on the validation
 cohort, that is a further release outside the guarantee unless it is itself
 private.
+
+\emph{Where the cost falls on eICU.} Grouping the test patients by the size of
+their hospital shows that the cost is uneven: $10.2$ AUROC points
+$[4.2, 16.7]$ on the smallest quarter of hospitals ($12$--$120$ persons),
+against $0.5$ $[-2.6, +3.5]$, $3.8$ $[1.6, 6.2]$ and $2.9$ $[1.5, 4.5]$ on the
+other quarters (hospital-level bootstrap). The noise in the global model does
+not come mainly from those hospitals. Recomputing each client's multiplier from
+its declared size and weighting its per-step noise by its public aggregation
+weight and step count (a first-order proxy that ignores Adam's rescaling), the
+smallest quarter contributes $0.2\,\%$ of that noise and the $23$ hospitals
+that sample every patient at every step $0.1\,\%$, whereas the largest quarter
+contributes $90\,\%$ with $64\,\%$ of the weight. The private model loses most
+where a hospital's own updates are dominated by noise, so that it learns little
+specific to that hospital's patients: the price of patient-level privacy falls
+disproportionately on the patients of small hospitals. Establishing this as the
+cause requires retraining without them.
 
 \emph{Reference scores.} On VitalDB a preoperative logistic regression
 reaches $0.748$ $[0.707, 0.789]$, and the private model exceeds it by

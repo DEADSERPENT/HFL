@@ -12,7 +12,8 @@ the patient-level guarantee proved affordable only in part (RQ1): on
 VitalDB, partitioned by person, the private head matches its non-private
 counterpart, whereas on eICU the guarantee costs $3.1$ AUROC points
 $[1.6, 4.6]$, and $3.9$ $[2.6, 5.2]$ in the only configuration that is
-private end to end, a cost set by the smallest hospitals. These verdicts hold
+private end to end, a cost that falls mostly on the patients of the smallest
+hospitals. These verdicts hold
 when test patients and hospitals are resampled. The private models rank
 patients without overconfidence but underestimate risk, and on eICU the APACHE
 score, which needs no training on the cohort, exceeds the private model, so
@@ -26,7 +27,8 @@ utility target, update delivery below eight edges, and the inconclusive WEAR
 loss of $1.97$~pp, and a patient-level audit on VitalDB is consistent with the
 distinction between the units. Protecting patients rather than records is
 therefore feasible in a client--edge--cloud deployment, at a cost that depends
-mainly on the records per patient and on the size of the smallest clients.
+mainly on the records per patient and falls hardest on the patients of the
+smallest clients.
 Future work should test a third corpus, sample patients across the clients of
 an edge, clip around each individual's mean gradient, and extend the audit to
 eICU.

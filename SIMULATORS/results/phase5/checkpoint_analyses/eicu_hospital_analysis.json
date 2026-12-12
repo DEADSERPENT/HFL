@@ -1,0 +1,133 @@
+{
+  "arm": "eicu_a1",
+  "mechanism": {
+    "n_clients": 187,
+    "B": 64,
+    "sigma_reproduced": [
+      4.854016113281251,
+      13.76343994140625,
+      29.337695312500003
+    ],
+    "size_quartile_edges_persons": [
+      122.0,
+      242.0,
+      523.0
+    ],
+    "clients_sampling_all_patients_q1": 23,
+    "by_quartile": [
+      {
+        "quartile": 1,
+        "clients": 47,
+        "persons_range": [
+          12,
+          120
+        ],
+        "median_sigma": 28.890753173828127,
+        "median_noise_std_per_step": 0.4514180183410645,
+        "weight_share": 0.03525902890663653,
+        "noise_share": 0.0024521284627748393
+      },
+      {
+        "quartile": 2,
+        "clients": 46,
+        "persons_range": [
+          124,
+          241
+        ],
+        "median_sigma": 16.072123718261714,
+        "median_noise_std_per_step": 0.2511269330978393,
+        "weight_share": 0.10400122505713005,
+        "noise_share": 0.015807384544412384
+      },
+      {
+        "quartile": 3,
+        "clients": 47,
+        "persons_range": [
+          242,
+          522
+        ],
+        "median_sigma": 11.62845458984375,
+        "median_noise_std_per_step": 0.1816946029663086,
+        "weight_share": 0.22572902678634532,
+        "noise_share": 0.08484349889282869
+      },
+      {
+        "quartile": 4,
+        "clients": 47,
+        "persons_range": [
+          524,
+          2365
+        ],
+        "median_sigma": 8.300445556640625,
+        "median_noise_std_per_step": 0.12969446182250977,
+        "weight_share": 0.6350107192498882,
+        "noise_share": 0.8968969880999841
+      }
+    ],
+    "q1_clients": {
+      "weight_share": 0.008511319999057647,
+      "noise_share": 0.001211940437517954
+    },
+    "top10_noise_clients": {
+      "weight_share": 0.23999434589016894,
+      "noise_share": 0.5143298192903002,
+      "median_persons": 1640.5
+    }
+  },
+  "outcome_by_size_quartile": [
+    {
+      "quartile": 1,
+      "test_hospitals": 47,
+      "test_windows": 20439,
+      "test_positives": 687,
+      "auroc_nonprivate": 0.7677531964039681,
+      "auroc_private": 0.6656215603321064,
+      "cost_pts": 10.213163607186166,
+      "cost_ci_hospital_bootstrap": [
+        4.229605019292821,
+        16.70654127603902
+      ]
+    },
+    {
+      "quartile": 2,
+      "test_hospitals": 46,
+      "test_windows": 59595,
+      "test_positives": 2140,
+      "auroc_nonprivate": 0.8371897942070877,
+      "auroc_private": 0.8318941024141608,
+      "cost_pts": 0.5295691792926926,
+      "cost_ci_hospital_bootstrap": [
+        -2.5653042616355424,
+        3.5093865970641342
+      ]
+    },
+    {
+      "quartile": 3,
+      "test_hospitals": 47,
+      "test_windows": 126176,
+      "test_positives": 5482,
+      "auroc_nonprivate": 0.8162455266688318,
+      "auroc_private": 0.7783426910875229,
+      "cost_pts": 3.790283558130882,
+      "cost_ci_hospital_bootstrap": [
+        1.621356038331479,
+        6.174949391308692
+      ]
+    },
+    {
+      "quartile": 4,
+      "test_hospitals": 47,
+      "test_windows": 363430,
+      "test_positives": 15729,
+      "auroc_nonprivate": 0.8271040015282501,
+      "auroc_private": 0.7981419888673906,
+      "cost_pts": 2.8962012660859537,
+      "cost_ci_hospital_bootstrap": [
+        1.5233535907122162,
+        4.4716677914887955
+      ]
+    }
+  ],
+  "proxy_note": "noise share is a first-order SGD proxy; the trainer uses Adam",
+  "causality": "not established; requires retraining without the small hospitals"
+}

@@ -62,7 +62,8 @@ pretrained initialization before tuning anything else; under a tight budget
 it is the largest effect measured here. Third, calibrate each client to its
 own population (on eICU a single worst-case multiplier would impose $29.34$
 on every hospital against a median need of $13.76$), and consider a minimum
-cohort size, since the smallest hospitals set the cost. Fourth, use
+cohort size or cross-client sampling, since the patients of the smallest
+hospitals bear most of the cost. Fourth, use
 compression and the edge tier, which cut traffic and energy at no measurable
 cost in accuracy, and establish fusion per task. Before deployment, the
 end-to-end conditions should hold, with disjoint pretrained encoders and

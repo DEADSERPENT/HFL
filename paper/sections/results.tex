@@ -203,11 +203,12 @@ spans the two-point target, so under the prespecified interval criterion the
 objective is inconclusive at five seeds, although the point estimate exceeds
 the target. Average precision falls by
 $1.84$ points $[1.60, 2.08]$, an interval that spans the threshold, and
-balanced accuracy by $0.33$ points $[-0.22, +0.88]$, which meets it. The cost
-is set by the smallest hospitals: a client of fifteen patients samples every
-patient at every step and requires the largest noise multiplier, $29.34$,
-against a median of $13.76$, and its updates enter the edge average with their
-public weights. With standardization constants fitted on the disjoint pool and encoders
+balanced accuracy by $0.33$ points $[-0.22, +0.88]$, which meets it. The
+smallest hospitals need the largest noise multipliers: a client of fifteen
+patients samples every patient at every step and requires $29.34$, against a
+median of $13.76$. Their updates enter the averages with small public weights,
+however, and the cost falls mostly on their patients rather than through their
+noise (Section~\ref{sec:results:robust}). With standardization constants fitted on the disjoint pool and encoders
 pretrained in those units, the only configuration in which the guarantee holds
 end to end, the cost rises to $3.88$ points $[2.60, 5.17]$ ($0.8208$ to
 $0.7820$, $p = 0.001$), with $2.31$ $[1.42, 3.21]$ in average precision and
@@ -284,6 +285,22 @@ reading the private model's advantage as regularization. Any clinical use of
 the private models would require recalibration; done on the validation
 cohort, that is a further release outside the guarantee unless it is itself
 private.
+
+\emph{Where the cost falls on eICU.} Grouping the test patients by the size of
+their hospital shows that the cost is uneven: $10.2$ AUROC points
+$[4.2, 16.7]$ on the smallest quarter of hospitals ($12$--$120$ persons),
+against $0.5$ $[-2.6, +3.5]$, $3.8$ $[1.6, 6.2]$ and $2.9$ $[1.5, 4.5]$ on the
+other quarters (hospital-level bootstrap). The noise in the global model does
+not come mainly from those hospitals. Recomputing each client's multiplier from
+its declared size and weighting its per-step noise by its public aggregation
+weight and step count (a first-order proxy that ignores Adam's rescaling), the
+smallest quarter contributes $0.2\,\%$ of that noise and the $23$ hospitals
+that sample every patient at every step $0.1\,\%$, whereas the largest quarter
+contributes $90\,\%$ with $64\,\%$ of the weight. The private model loses most
+where a hospital's own updates are dominated by noise, so that it learns little
+specific to that hospital's patients: the price of patient-level privacy falls
+disproportionately on the patients of small hospitals. Establishing this as the
+cause requires retraining without them.
 
 \emph{Reference scores.} On VitalDB a preoperative logistic regression
 reaches $0.748$ $[0.707, 0.789]$, and the private model exceeds it by

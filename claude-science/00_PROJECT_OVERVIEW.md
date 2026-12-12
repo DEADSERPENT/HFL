@@ -120,8 +120,9 @@ Details: `03_PRIVACY_METHODOLOGY.md`.
 Protecting the patient matches the question regulators and ethics boards ask:
 "was this person's data used?". The study reports what that costs on real
 clinical corpora and identifies the drivers: the records per patient and the
-size of the smallest client (small hospitals sample every patient each step
-and need the largest noise).
+client sizes: the cost falls hardest on patients of the smallest hospitals
+(10.2 AUROC points on the smallest quarter), even though their noise is a small
+share of the global model's.
 
 ## 10. Limitations (manuscript §VII-C, abbreviated)
 

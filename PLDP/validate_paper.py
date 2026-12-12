@@ -283,6 +283,25 @@ def group_c():
           and ca["arms"]["eicu_a1_poolnorm"]["bootstrap"]["person"]["verdict_vs_2pts"] == "FAIL"
           and ca["arms"]["vitaldb_person"]["bootstrap"]["person"]["verdict_vs_2pts"] == "PASS")
 
+    # where the eICU cost falls (eicu_hospital_analysis.json)
+    ha = load(P5 / "checkpoint_analyses" / "eicu_hospital_analysis.json")
+    q = ha["outcome_by_size_quartile"]
+    claim("eICU smallest-quartile cost", f"{q[0]['cost_pts']:.1f}", "eicu_hospital_analysis", "results")
+    for g in q:
+        lo, hi = g["cost_ci_hospital_bootstrap"]
+        claim(f"eICU quartile {g['quartile']} cost CI low", f"{lo:.1f}", "eicu_hospital_analysis", "results")
+        claim(f"eICU quartile {g['quartile']} cost CI high", f"{hi:.1f}", "eicu_hospital_analysis", "results")
+    m = ha["mechanism"]
+    claim("smallest-quartile noise share [%]", f"{100 * m['by_quartile'][0]['noise_share']:.1f}",
+          "eicu_hospital_analysis", "results")
+    claim("largest-quartile noise share [%]", f"{100 * m['by_quartile'][3]['noise_share']:.0f}",
+          "eicu_hospital_analysis", "results")
+    claim("hospitals sampling every patient", f"{m['clients_sampling_all_patients_q1']}",
+          "eicu_hospital_analysis", "results")
+    check("C", "smallest hospitals carry a small noise share but the largest cost",
+          m["by_quartile"][0]["noise_share"] < m["by_quartile"][0]["weight_share"]
+          and q[0]["cost_ci_hospital_bootstrap"][0] > max(g["cost_pts"] for g in q[1:]))
+
     # fusion balance test (fusbal_test_n0.4.json)
     f = load(P5 / "fusbal_test_n0.4.json")
     claim("eICU titrated fusion gain", f"{f['fusion_gain_auroc']:.4f}", "fusbal_test", "results")

@@ -57,6 +57,10 @@ Print this page and keep it beside you while presenting. All values are from the
 - Reference scores (no privacy): VitalDB preoperative regression **0.748** (private model +0.083, resolved);
   eICU **APACHE alone 0.821** (non-private model +0.003, not resolved; private model −0.028, resolved)
 - Private models rank well but under-predict risk → need recalibration
+- **Where the eICU cost falls** (test patients by hospital-size quarter): smallest (12–120 persons)
+  **10.2 [4.2, 16.7]** · then 0.5 [−2.6, +3.5] · 3.8 [1.6, 6.2] · 2.9 [1.5, 4.5]
+- Noise share in the global model: smallest quarter **0.2 %** (weight 3.5 %); largest **90 %** (weight 64 %);
+  23 hospitals with q = 1 contribute 0.1 %
 
 ## Initialization vs Subset (RQ3) — oracle encoders
 - Init effect at ε = 0.5: **+0.199** (VitalDB), **+0.358** (WEAR)

@@ -391,8 +391,13 @@ base rate.
   are resampled. It is consistent with clipping + noise **regularizing** the compact head and with
   an overfitting non-private reference (calibration slope 0.16; non-private seeds peak early and
   then degrade). The experiment does not isolate this, so say "consistent with".
-- **Why does eICU cost more?** The cost is set by the **smallest hospitals**, which sample every
-  patient at every step and carry the largest noise multipliers.
+- **Where does the eICU cost fall?** Unevenly. Small hospitals need the largest noise (σ up to
+  29.3; 23 of them sample every patient at every step), and on the test patients of the smallest quarter of hospitals (12–120 persons) the cost is **10.2 AUROC points
+  [4.2, 16.7]**, against 0.5–3.8 elsewhere. Their noise is *not* what degrades the global model:
+  with their small public weights they contribute 0.2 % of the injected noise (the largest quarter
+  contributes 90 %). Their own updates are dominated by noise, so the private model learns little
+  specific to their patients: **the price of patient-level privacy falls on small hospitals'
+  patients.** (Inference-only analysis; the cause would need retraining to prove.)
 - **Cost of the unit (record → patient), VitalDB person-level, ε = 1:** AUROC −0.0170
   (0.8423 → 0.8254); AUPRC −0.0582. Two effects: fewer sampled units (33,491 records → 4,221
   patients) and clipping of summed gradients.
@@ -597,7 +602,7 @@ Re-implemented under identical data, encoders, rounds and seeds.
 
 | RQ | Answer |
 |----|--------|
-| RQ1 | **Yes.** Enforced and accounted across all tiers at ε = 0.9 (proof + ledger + independent recomputation). Not worse on VitalDB; 3.1 pts on eICU (3.9 end to end), driven by the smallest hospitals. Verdicts survive test-patient and hospital resampling. On eICU the APACHE score alone beats the private model. |
+| RQ1 | **Yes.** Enforced and accounted across all tiers at ε = 0.9 (proof + ledger + independent recomputation). Not worse on VitalDB; 3.1 pts on eICU (3.9 end to end), falling mostly on patients of the smallest hospitals (10.2 pts). Verdicts survive test-patient and hospital resampling. On eICU the APACHE score alone beats the private model. |
 | RQ2 | The cost follows the **A(1 − 1/k)** pattern of sum-then-clip: zero at k = 1, grows and saturates. Shape transfers to eICU; magnitude is corpus-dependent (≈ 1/9). |
 | RQ3 | With oracle encoders, **pretrained initialization** (up to +0.199 AUROC at ε = 0.5), not the smaller privatized subset (≈ 0). |
 | RQ4 | Uplink, latency and energy targets met on all three corpora; eICU delivery needs ≥ 8 edges. Less traffic and less measured leakage than HED-FL and FL2DP; audit separates the units. |
@@ -610,7 +615,8 @@ Re-implemented under identical data, encoders, rounds and seeds.
    bounds the wrong quantity when individuals contribute many records.
 2. **Secure a legitimate pretrained initialization** before tuning anything else.
 3. **Calibrate each client to its own population** and consider a minimum cohort size, since the
-   smallest hospitals set the cost (29.34 worst-case vs. 13.76 median multiplier on eICU).
+   patients of the smallest hospitals bear most of the cost (10.2 pts on the smallest quarter;
+   29.34 worst-case vs. 13.76 median multiplier on eICU).
 4. **Use compression and the edge tier** — they cut traffic and energy with no resolved accuracy
    cost; establish fusion per task.
 5. **Compare against simple reference scores and check calibration** before claiming a clinical
@@ -675,6 +681,7 @@ Protecting **patients** rather than **records** is feasible in a client–edge�
 deployment. PP-HFM proves and accounts for the guarantee across every tier, keeps the system
 efficient (90.8–96.1 % less uplink, 72.3–79.6 % less energy, ≤ 2.3 ms inference), is not worse on
 VitalDB and costs about 3 AUROC points on eICU — results that survive resampling of test patients
-and hospitals. Its cost depends mainly on **the number of records per patient** and **the size of
-the smallest clients**, and the study states plainly where that price is too high: on eICU a
+and hospitals. Its cost depends mainly on **the number of records per patient** and falls hardest
+on **the patients of the smallest clients**, and the study states plainly where that price is too
+high: on eICU a
 published severity score does better than the private model.

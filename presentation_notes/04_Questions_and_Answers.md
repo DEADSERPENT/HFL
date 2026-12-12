@@ -96,9 +96,12 @@ first round and then degrade. The experiment does not isolate this, so we say "c
 
 **Q14. eICU misses the 2-point target. Isn't that a failure?**
 It is reported as it is: 3.10 [1.55, 4.65] is inconclusive under the pre-specified interval criterion
-and 3.88 end to end is a miss. The cause is identified — the smallest hospitals sample every patient
-every step and need the largest noise. A minimum cohort size or cross-client sampling at the edge are
-the remedies, listed as future work. Non-private HED-FL shows no resolved difference from our
+and 3.88 end to end is a miss. The cost is uneven: on patients of the smallest quarter of hospitals
+it is 10.2 points [4.2, 16.7], against 0.5–3.8 elsewhere. Those hospitals need the most noise, but
+with their small weights they add only 0.2 % of the noise in the global model; their own updates are
+mostly noise, so the private model learns little specific to their patients. Cross-client sampling at
+the edge or a minimum cohort size are the remedies, listed as future work; proving the cause needs
+retraining. Non-private HED-FL shows no resolved difference from our
 non-private reference, so this gap is the price of the guarantee. The verdicts are unchanged when test
 patients and hospitals are resampled (Q31).
 

@@ -234,13 +234,15 @@ hierarchy + individual unit + all-tier accounting + audit.
 - ε = 0.9, δ = 10⁻⁵, every training patient, all tiers
 - VitalDB: 0.820 → **0.832** AUROC (cost **−1.18** pts) — private head not worse
 - eICU: 0.824 → 0.793 (cost **3.10** [1.55, 4.65]); end to end 3.88
-- Cost driven by the smallest hospitals
+- Cost falls mostly on patients of the smallest hospitals (10.2 pts on the smallest quarter)
 
 **Say**
 > "On VitalDB the private head is not worse than the non-private one; its small edge is not
 > resolved once test patients are resampled, as the next slide shows. On eICU there is a resolved cost of about three AUROC
-> points, inconclusive against the two-point target, and about four end to end. The cost comes from
-> the smallest hospitals, which must add the most noise."
+> points, inconclusive against the two-point target, and about four end to end. And it is uneven:
+> patients of the smallest hospitals pay about ten points. Not because their noise swamps the model —
+> it is tiny after weighting — but because their own updates are mostly noise, so the model learns
+> little about their patients."
 
 ---
 
@@ -372,13 +374,14 @@ hierarchy + individual unit + all-tier accounting + audit.
 
 **On the slide**
 - Protecting **patients, not records**, is feasible in client–edge–cloud medical IoT
-- Cost depends on records per patient and the size of the smallest clients
+- Cost depends on records per patient and falls hardest on patients of the smallest clients
 - Next: third corpus · cross-client patient sampling · mean-centred clipping · private recalibration · eICU audit
 
 **Say**
 > "Protecting patients rather than records is feasible in a hierarchical deployment, with complete
 > accounting and large efficiency gains, and its price can now be measured honestly. It depends
-> mainly on how many records each patient contributes and how small the smallest clients are. Thank you — I am happy to take
+> mainly on how many records each patient contributes, and it falls hardest on the patients of the
+> smallest hospitals. Thank you — I am happy to take
 > questions."
 
 ---
