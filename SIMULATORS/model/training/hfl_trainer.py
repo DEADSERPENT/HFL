@@ -525,6 +525,11 @@ def train_hfl_mm_hc(args) -> Dict:
             args.dp_unit != "patient" and not args.no_dp:
         raise SystemExit("[FATAL] --sigma_mode / --accountant apply to the "
                          "patient-level path only (--dp_unit patient)")
+    if args.sampling == "edge" and (args.dp_unit != "patient" or args.no_dp or
+                                    getattr(args, "baseline", "none") != "none" or
+                                    args.agg_mode == "aswa" or args.edge_distill_epochs > 0):
+        raise SystemExit("[FATAL] --sampling edge is defined for the patient-level "
+                         "private path only (no baseline, FedAvg, no edge distillation)")
     if args.dp_unit == "patient" and args.dp_mode == "sadp" and not args.no_dp:
         # The patient branch of the round loop never consults dp_mode, so this
         # combination would train uniform patient-level DP and report it as SADP.
@@ -717,6 +722,42 @@ def train_hfl_mm_hc(args) -> Dict:
                     sample_rate=min(args.patients_per_batch / max(len(g), 1), 1.0),
                     noise_multiplier=_dev_sigma[d], accountant=args.accountant)
                 for d, g in _patient_groups.items()}
+            if args.sampling == "edge":
+                # EDGE-LEVEL SAMPLING. The edge Poisson-samples patients from
+                # the union of its clients' patients at one rate
+                # q_e = B / |P_e|, each client sums and clips the gradients of
+                # its own sampled patients, and the clipped sums are combined
+                # by secure aggregation with distributed Gaussian noise, so the
+                # edge observes only the noisy sum (one draw of
+                # N(0, sigma_e^2 C^2 I) per step). Per patient this is the same
+                # subsampled Gaussian mechanism as the client-level path, over
+                # the edge population instead of one client's, so sigma_e is
+                # calibrated by the same function with |P_e| and
+                # T_e = R tau_e max(1, floor(|P_e|/B)). Parallel composition
+                # across edges needs each person at exactly one client (A1),
+                # checked here. The simulation computes the sum centrally; the
+                # secure-aggregation protocol itself is not simulated.
+                _edge_groups = {e: [g for d in edge_assignments[e] for g in _patient_groups[d]]
+                                for e in range(n_edges)}
+                _pid = [_case_ids[int(g[0])] for e in range(n_edges) for g in _edge_groups[e]]
+                if len(set(_pid)) != len(_pid):
+                    raise SystemExit("[FATAL] --sampling edge needs every person at exactly "
+                                     "one client (A1); this partition violates it.")
+                _esz = [len(_edge_groups[e]) for e in range(n_edges)]
+                _esig = patient_level_noise_multipliers_per_client(
+                    target_epsilon=args.epsilon, target_delta=args.delta,
+                    device_n_patients=_esz, patients_per_batch=args.patients_per_batch,
+                    n_fl_calls=n_fl_calls_total, local_epochs=1, accountant=args.accountant)
+                _edge_sigma = dict(enumerate(_esig))
+                _edge_accountants = {
+                    e: PatientPrivacyAccountant(
+                        sample_rate=min(args.patients_per_batch / max(_esz[e], 1), 1.0),
+                        noise_multiplier=_edge_sigma[e], accountant=args.accountant)
+                    for e in range(n_edges)}
+                noise_multiplier = max(_esig)
+                print(f"[patient-DP] EDGE-level sampling: patients per edge {_esz}, "
+                      f"q_e {[round(args.patients_per_batch / s, 5) for s in _esz]}, "
+                      f"sigma_e {[round(s, 4) for s in _esig]}")
             print(f"[patient-DP] privacy unit = PATIENT. Reported epsilon "
                   f"protects a whole person, not one 10-minute window.")
 
@@ -777,6 +818,33 @@ def train_hfl_mm_hc(args) -> Dict:
             _active = (_lit.hedfl_select(edge_assignments, args.hedfl_fraction, _lit_rng)
                        if _baseline == "hedfl" else None)
 
+            if args.sampling == "edge":
+                # One private pass per edge over the union of its clients'
+                # patients (see the setup above). Uplink: under secure
+                # aggregation every client sends one masked, head-sized
+                # float32 vector at every step, whether or not it has a sampled
+                # patient, so participation itself is not revealed.
+                for e in range(n_edges):
+                    em = build_hfl_mm_hc(n_classes=args.n_classes, **_model_kw(args)).to(device)
+                    em.load_state_dict(edge_states[e])
+                    if args.freeze_encoders:
+                        freeze_encoders(em)
+                    tr = patient_level_dp_train(
+                        em, full_ds, _edge_groups[e], device,
+                        noise_multiplier=_edge_sigma[e],
+                        max_grad_norm=args.max_grad_norm, lr=args.lr, n_epochs=1,
+                        patients_per_batch=args.patients_per_batch,
+                        accountant=_edge_accountants[e],
+                        class_weight=_class_weight, clip_norm=args.clip_norm)
+                    edge_states[e] = {k: v.detach().clone() for k, v in em.state_dict().items()}
+                    round_eps_spent.append(tr["epsilon_spent"])
+                    round_clip_sat.append(tr["clip_saturation"])
+                    edge_client_losses[e].append(tr["loss"])
+                    _head = sum(p.numel() for p in em.parameters() if p.requires_grad)
+                    round_uplink_bytes += len(edge_assignments[e]) * tr["n_steps"] * _head * 4
+                    del em
+                    torch.cuda.empty_cache()
+
             # Step 1: Local DP training on all devices
             for dev_id in range(n_devices):
                 if _active is not None and dev_id not in _active:
@@ -789,6 +857,27 @@ def train_hfl_mm_hc(args) -> Dict:
                     # requires_grad is not in state_dict — re-freeze after every
                     # rebuild/load so only the head is DP-trained this round.
                     freeze_encoders(local_model)
+
+                if args.sampling == "edge":
+                    # The edge has already trained on its clients' patients this
+                    # edge round. A client only calibrates the conformal
+                    # threshold on its own validation split, once, exactly as on
+                    # the client-level path below.
+                    if args.conformal_every_round or (global_round == args.rounds and
+                                                      edge_round == args.tau_e):
+                        _cg = None
+                        if _case_ids is not None:
+                            _cg = _case_ids[np.load(os.path.join(
+                                args.partition_dir, f"device_{dev_id:02d}_val.npy"))]
+                        cal = LocalConformCalibrator(alpha=args.alpha_conf,
+                                                     epsilon_conf=args.epsilon_conf)
+                        edge_q_tildes[edge_id].append(cal.calibrate(
+                            local_model, get_device_loaders(dev_id)["val"], device,
+                            groups=_cg, seed=args.seed * 1000 + dev_id))
+                        _conformal_calls[0] += 1
+                    del local_model
+                    torch.cuda.empty_cache()
+                    continue
 
                 if args.dp_unit == "patient" and not args.no_dp:
                     train_result = patient_level_dp_train(
@@ -1343,6 +1432,11 @@ if __name__ == "__main__":
                              "patient: a patient is on one client only)")
     parser.add_argument("--accountant", choices=["rdp", "prv"], default="rdp",
                         help="patient DP accountant for calibration and reporting")
+    parser.add_argument("--sampling", choices=["client", "edge"], default="client",
+                        help="patient DP: each client samples its own patients "
+                             "(default), or each edge samples from the union of its "
+                             "clients' patients with one noise draw per step "
+                             "(requires secure aggregation with distributed noise)")
     parser.add_argument("--no_dp", action="store_true",
                         help="Disable differential privacy entirely: no clipping, no "
                              "noise, no accountant (epsilon reported as inf). Required "
