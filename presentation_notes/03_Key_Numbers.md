@@ -5,7 +5,7 @@ Print this page and keep it beside you while presenting. All values are from the
 ## Setup
 | Item | Value |
 |---|---|
-| Privacy budget (training) | ε = 0.9, δ = 10⁻⁵, per patient (+ ε_conf = 0.1 for the evaluated conformal release → 1.0) |
+| Privacy budget | Training patients: ε = 0.9, δ = 10⁻⁵. Conformal release: ε_conf = 0.1 on validation patients only — a different population, **never added** |
 | Independent recheck | PLD ε ∈ [0.880, 0.900]; Rényi 0.974 |
 | Clip C; patients per step B | 1; 64 |
 | Rounds | 10 cloud × 5 edge; 2 edges (2–16 in scaling test) |
@@ -36,14 +36,29 @@ Print this page and keep it beside you while presenting. All values are from the
 ⚠ = inconclusive (interval spans target) · ❌ = not met
 
 ## Privacy Cost (RQ1)
-- VitalDB (person-level): 0.8200 → **0.8318** AUROC; cost −1.18 [−1.63, −0.73], p = 0.002
+- VitalDB (person-level): 0.8200 → **0.8318** AUROC; cost −1.18 [−1.63, −0.73], p = 0.002 — say "not worse"; with test patients resampled [−2.95, +0.49]
 - eICU transcript: 0.8239 → 0.7929; cost **3.10 [1.55, 4.65]**
 - eICU end to end: **3.88 [2.60, 5.17]**
 - Cost of the unit (record → patient, VitalDB, ε = 1): AUROC −0.0170; AUPRC −0.0582
 - Per-client σ_k: eICU 4.85–29.34 (median 13.76); VitalDB 6.34–15.56
 - Disjoint vs oracle encoders: −1.57 AUROC points
+- End to end (formally): **only eICU** with disjoint encoders and pool-fitted constants
 
-## Initialization vs Subset (RQ3)
+## Robustness (inference on saved models, no retraining)
+| | VitalDB | eICU | eICU end to end |
+|---|---|---|---|
+| Cost, seeds only | [−1.63, −0.73] | [1.55, 4.65] | [2.60, 5.17] |
+| + test patients | [−2.95, +0.49] | [1.84, 4.29] | [2.63, 5.29] |
+| + test hospitals | — | [1.80, 4.43] | [2.73, 5.20] |
+| Verdict | met | inconclusive | missed |
+| Brier, private / non-private | 0.187 / 0.181 | 0.041 / 0.036 | 0.042 / 0.036 |
+| Mean predicted risk, private / non-private (true rate) | 0.001 / 0.136 (0.189) | 0.010 / 0.030 (0.042) | 0.002 / 0.022 (0.042) |
+| Calibration slope, private / non-private | 0.84 / 0.16 | 1.07 / 0.75 | 1.23 / 0.67 |
+- Reference scores (no privacy): VitalDB preoperative regression **0.748** (private model +0.083, resolved);
+  eICU **APACHE alone 0.821** (non-private model +0.003, not resolved; private model −0.028, resolved)
+- Private models rank well but under-predict risk → need recalibration
+
+## Initialization vs Subset (RQ3) — oracle encoders
 - Init effect at ε = 0.5: **+0.199** (VitalDB), **+0.358** (WEAR)
 - Subset effect: −0.006 to −0.0025 (VitalDB), ≤ 0.0013 (WEAR) — not resolved
 - Random-init private model loses 0.19 AUROC; pretrained loses 0.004
@@ -56,10 +71,12 @@ Print this page and keep it beside you while presenting. All values are from the
 | Forecast | 0 | 0.0515 | 0.0816 | 0.0876 | 0.0878 |
 - Fit A = 0.1015, RMSE 0.0119; k ≤ 4 fit predicts 0.0904 at k = 8 (obs. 0.0872)
 - eICU: shape transfers, magnitude ≈ 1/9
+- Matched-budget VitalDB grid fails the k = 1 control: +0.0398
+- A(1 − 1/k) = the pattern of sum-then-clip under standard private-ERM rates (Levy 2021, Ghazi 2023), not a new law
 
 ## Fusion
 - VitalDB: +0.0370 AUROC (0.8653 vs 0.8283), +0.0671 AUPRC
-- eICU natural: +0.0037 (no gain); at parity: **+0.0291**, 5/5 seeds, p = 0.019
+- eICU natural: +0.0037 (no gain); at parity: **+0.0291**, 5/5 seeds, t-test p = 0.019, signed-rank p = 0.0625
 - WEAR: single modality 0.9976 — no headroom
 
 ## Ablation (VitalDB)
@@ -68,10 +85,11 @@ Print this page and keep it beside you while presenting. All values are from the
 ## Membership-Inference Audit (VitalDB, person-level)
 | | Loss AUC | LiRA AUC | Floor |
 |---|---|---|---|
-| No DP (control) | 0.556 | 0.605 | 0.553 |
+| No DP (control) | 0.556 | 0.605 [0.528, 0.681] | 0.553 |
 | Record-level DP | 0.522 | **0.576** | 0.511 |
 | Patient-level DP | 0.506 | **0.503** | 0.508 |
 - Record − patient (LiRA): +0.073 [0.054, 0.092], p < 0.001
+- Positive control's offline interval touches its floor; online LiRA 0.597 [0.586, 0.609] is clearly above
 
 ## Prior Systems
 | | ε | AUROC | Uplink MB | LiRA (margin) |
@@ -81,7 +99,10 @@ Print this page and keep it beside you while presenting. All values are from the
 | FL2DP (VitalDB) | — | 0.8195 | 1008 | 0.608 (+0.049) |
 | PP-HFM (eICU) | 0.90 | 0.7936 | 5235 | — |
 | HED-FL (eICU) | ∞ | 0.8252 | 12541 | — |
-- 2.2–4.0× less uplink
+- 2.2–4.0× less uplink · VitalDB AUROC vs HED-FL not resolved (p = 0.10)
+
+## Group Privacy
+- ε = 1 per record → ε ≈ 8, δ ≈ 0.09 at the mean patient (8 records); at the largest (64 records) ε = 64, δ > 1: no bound
 
 ## Latency (VitalDB)
 - Preprocess 0.110 · forward 2.165 · post 0.008 → **P95 2.299 ms**; 8-bit graph P95 17.34 ms (rejected)

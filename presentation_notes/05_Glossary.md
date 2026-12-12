@@ -34,8 +34,14 @@
 | **A(1 − 1/k)** | The scaling law for the cost of patient-level vs. record-level privacy. |
 | **Top-κ sparsification** | Sending only the largest 20 % of update values. |
 | **Quantization** | Representing values with fewer bits (8 bits). |
-| **Error feedback** | Keeping the unsent residual locally and adding it to the next update. |
+| **Error feedback** | Adding the unsent part of an update (the residual) to a later update. Formed after the noise, so it is post-processing; the simulation shares one buffer across clients. |
 | **AUROC** | Area under the ROC curve; ranking quality (0.5 = chance, 1 = perfect). |
+| **Calibration** | Whether predicted risks match observed rates. A model can rank well (high AUROC) yet be badly calibrated. |
+| **Brier score** | Mean squared error of predicted probabilities; lower is better. |
+| **Calibration slope** | Below 1: predictions too extreme (overconfident); above 1: too cautious; 1 = ideal. |
+| **Two-level bootstrap** | Resampling both the training seeds and the test patients (or hospitals) to get intervals that also cover which patients were tested. |
+| **Reference score** | A simple baseline that needs no federated training, e.g. APACHE alone or a preoperative regression. |
+| **Sum-then-clip** | Summing all of a patient's record gradients and clipping the sum once; the estimator behind the A(1 − 1/k) pattern. |
 | **AUPRC** | Area under the precision–recall curve; informative for rare outcomes. |
 | **Balanced accuracy** | Mean of sensitivity and specificity; robust to imbalance. |
 | **Youden's index** | Threshold choice maximizing sensitivity + specificity − 1. |
@@ -57,4 +63,4 @@
 | **VitalDB** | Open surgical dataset (intraoperative vitals + pre-op variables). |
 | **eICU** | Multi-centre ICU database (PhysioNet, credentialed). |
 | **WEAR** | Wearable inertial + egocentric video activity dataset. |
-| **APACHE score** | Clinician-computed ICU severity score. |
+| **APACHE score** | Published, clinician-computed ICU severity score. Needs no training on the study patients, so it costs no privacy; alone it reaches 0.821 AUROC on eICU. |

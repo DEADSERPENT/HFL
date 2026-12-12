@@ -8,17 +8,20 @@ Grouped by topic. Answers are short enough to say in 30–60 seconds. Numbers ma
 ## A. Concept and Motivation
 
 **Q1. What exactly is new here? User-level DP and hierarchical FL already exist.**
-Correct — none of the building blocks is new on its own. The contribution is (1) composing
-patient-level DP *inside a client–edge–cloud hierarchy* with a proof that covers every tier,
-including the edge; (2) per-client noise calibration that is valid by parallel composition;
-(3) measuring the cost of the unit and showing it follows A(1 − 1/k); (4) showing that pretrained
-initialization, not the reduced subset, drives robustness; and (5) a patient-level audit with a
-positive control. To our knowledge no prior system groups an individual's records before clipping
-across a hierarchy.
+Correct — none of the building blocks is new, and grouping a person's records before clipping is
+the standard user-level construction. Because the guarantee is fixed at each client's output, the
+edge and cloud tiers are post-processing; we do not claim a new mechanism. The contribution is
+(1) instantiating patient-unit DP-SGD inside every client of a client–edge–cloud hierarchy with
+complete accounting of every release; (2) per-client noise calibration, valid by parallel
+composition; (3) *measuring* the cost of the unit on real clinical data — it follows the A(1 − 1/k)
+pattern that standard theory implies for sum-then-clip; (4) separating initialization from the
+privatized subset; and (5) a patient-level audit with a positive control. In a non-exhaustive search
+we found hierarchical private FL only at client, silo or record granularity.
 
 **Q2. Why not simply use record-level DP and convert with group privacy?**
-Because at our group sizes group privacy turns ε = 1 into roughly ε ≈ 8 with δ ≈ 0.09. That is not
-a meaningful clinical guarantee. Fixing the unit at the point of clipping gives ε = 0.9 per patient
+Because group privacy turns ε = 1 into roughly ε ≈ 8 with δ ≈ 0.09 for an average VitalDB patient
+(8 records), and the guarantee must hold for the largest patient: with up to 64 records, ε = 64 and
+δ > 1, which is no bound at all. That is not a meaningful clinical guarantee. Fixing the unit at the point of clipping gives ε = 0.9 per patient
 directly.
 
 **Q3. Why is the patient the right unit, not the hospital (client-level DP)?**
@@ -85,23 +88,28 @@ is listed in the privacy ledger as unprotected and is disjoint from the training
 ## C. Results
 
 **Q13. Why is the private model better than the non-private one on VitalDB?**
-The result (−1.18 points, p = 0.002) is consistent with clipping and noise regularizing a compact head
-over frozen features: in the ablation, non-private seeds peak in the first round and then degrade,
-while private seeds peak at rounds 6–9. The experiment does not isolate this mechanism, so we say
-"consistent with".
+We no longer claim it is. Over seeds the change is −1.18 points (p = 0.002), but when test patients
+are resampled too the interval is [−2.95, +0.49], which contains zero. So we say the private head is
+*not worse*. The apparent edge is consistent with clipping and noise regularizing a compact head and
+with an overconfident non-private reference (calibration slope 0.16); non-private seeds peak in the
+first round and then degrade. The experiment does not isolate this, so we say "consistent with".
 
 **Q14. eICU misses the 2-point target. Isn't that a failure?**
 It is reported as it is: 3.10 [1.55, 4.65] is inconclusive under the pre-specified interval criterion
 and 3.88 end to end is a miss. The cause is identified — the smallest hospitals sample every patient
 every step and need the largest noise. A minimum cohort size or cross-client sampling at the edge are
-the remedies, listed as future work. Non-private HED-FL matches our non-private reference, so this gap
-is the price of the guarantee, not a weakness of the system.
+the remedies, listed as future work. Non-private HED-FL shows no resolved difference from our
+non-private reference, so this gap is the price of the guarantee. The verdicts are unchanged when test
+patients and hospitals are resampled (Q31).
 
 **Q15. Explain the k-law in simple terms.**
 If each person contributes k records, record-level training "sees" P·k units and patient-level only P.
 So the patient-level model cannot exploit additional records per person, while the record-level model
-can. The gap therefore grows like A(1 − 1/k): zero at k = 1 and saturating. On VitalDB it fits with
-one parameter (A = 0.1015) and predicted k = 8 out of sample.
+can. The gap therefore grows like A(1 − 1/k): zero at k = 1 and saturating. This follows from
+standard private-learning rates for the sum-then-clip estimator, so it is a pattern of this estimator,
+not a new law; estimators that clip around each person's mean gradient behave differently. On VitalDB
+it fits with one parameter (A = 0.1015) and predicted k = 8 out of sample. One caveat: a matched-budget
+grid fails the k = 1 control (+0.040), so part of the gap may come from the implementation.
 
 **Q16. Why did the eICU magnitude not match the forecast?**
 The shape and saturation transferred but the magnitude was about one ninth. Plausible reasons are a
@@ -121,11 +129,16 @@ We separated them with three models. Changing only the initialization is worth u
 ε = 0.5 and grows as the budget tightens; changing only the privatized subset is indistinguishable
 from zero. If dimensionality were the reason, the full pretrained model would trail the head-only
 model most at small ε — it does not. Head-only training is still used because it reduces communication.
+Caveat: this was measured with oracle encoders, pretrained on the training patients themselves, so the
+effect includes the value of non-private access to them; we did not repeat it with eICU's disjoint
+encoders.
 
 **Q19. Why did fusion not help on eICU?**
 The admission stream (0.8221 AUROC) dominates the vital signs (0.7068). In a pre-specified test,
-weakening the dominant stream to parity produced a +0.0291 fusion gain on all five seeds. So balance is
-sufficient for a gain; it is not shown to be necessary.
+weakening the dominant stream to parity produced a +0.0291 fusion gain on all five seeds (paired
+t-test p = 0.019; a signed-rank test gives p = 0.0625, its minimum at five seeds). So balance is
+sufficient for a gain; it is not shown to be necessary. Note that the admission stream includes APACHE,
+which alone already reaches 0.821 (Q33).
 
 **Q20. Delivery on eICU is 97.83 %. Why?**
 187 clients share two edges' wireless medium, causing contention. Centralized training is even worse
@@ -142,7 +155,8 @@ strongest standard membership-inference attacks. We adapted it to the patient un
 
 **Q22. Why a positive control and a difficulty floor?**
 A null result is meaningless unless the attack could have detected leakage, so we first show it
-detects leakage in a non-private model (0.605). The difficulty floor removes the effect of members and
+detects leakage in a non-private model (0.605 [0.528, 0.681] against a floor of 0.553; the offline
+interval touches its floor, while online LiRA, 0.597 [0.586, 0.609], is clearly above it). The difficulty floor removes the effect of members and
 non-members simply differing in how hard they are. Patient-level training sits at its floor (0.503 vs
 0.508); record-level is above it (0.576 vs 0.511).
 
@@ -189,12 +203,50 @@ Test a third corpus; sample patients across all clients of an edge so small hosp
 clip around each person's mean gradient, which has rates that improve with k; extend the audit to
 eICU; and validate on physical edge hardware.
 
+## F. Robustness and the New Analyses
+
+**Q31. Your intervals are over five seeds. Do they cover which patients were in the test set?**
+No, so we checked. A two-level bootstrap resampled the seeds together with the test patients, and on
+eICU alternatively whole test hospitals, 2,000 times. Every verdict is unchanged: eICU [1.84, 4.29]
+inconclusive, end to end [2.63, 5.29] missed. On VitalDB non-inferiority still holds, but the
+interval [−2.95, +0.49] now contains zero, so we no longer claim the private model is better.
+
+**Q32. Your private models predict the majority class at 0.5. Are they calibrated?**
+No. They rank patients well — calibration slopes 0.84–1.23, so not overconfident — but they
+under-predict risk: on VitalDB the mean predicted risk is 0.001 against a true rate of 0.189. The
+Brier score is worse by 0.005–0.006. Recalibration would fix the level, but done on the validation
+cohort it is another release outside the guarantee unless it is itself private; that is future work.
+The non-private VitalDB model is strongly overconfident (slope 0.16), which suggests it overfits.
+
+**Q33. Does your eICU model beat the APACHE score?**
+No, and we report it. APACHE alone reaches 0.821 AUROC on the same test data; our non-private model
+reaches 0.824 (difference not resolved) and the private model 0.793, about 0.03 below. APACHE is a
+published score that needs no training on these patients, so it costs no privacy. On this task private
+learning is not worth its cost; we use eICU as a 187-hospital test bed for measuring the price of
+patient-level privacy, not as a clinical model. On VitalDB, by contrast, our model clearly beats a
+preoperative-only regression (0.832 vs 0.748).
+
+**Q34. Was any model retrained for these analyses?**
+No. All 30 saved models were re-run on their test sets; each reproduced its recorded AUROC exactly
+before any analysis. The only fitted model is the small preoperative logistic regression reference.
+
+**Q35. Your simulation shares one error-feedback buffer across clients. Does that break privacy?**
+No. The residual is formed after the noise has been added, so it is a function of outputs the
+accountant already covers — post-processing. A real deployment would keep one buffer per client; the
+two may differ in utility, which we state as a limitation.
+
+**Q36. Is ε = 1.0 the total budget, training plus conformal?**
+No. The two budgets protect different people. Training patients get ε = 0.9. The conformal threshold
+spends ε_conf = 0.1 on validation patients only, who are also used without noise to pick the
+checkpoint, so they have no overall guarantee. Budgets of different populations are never added.
+
 ---
 
-## F. Quick One-Liners
+## G. Quick One-Liners
 
-- **Main result:** patient-level DP across all tiers at ε = 0.9 — free on VitalDB, ~3 pts on eICU.
-- **Main science:** the cost of the unit follows A(1 − 1/k).
+- **Main result:** patient-level DP across all tiers at ε = 0.9 — not worse on VitalDB, ~3 pts on eICU; verdicts survive test resampling.
+- **Main science:** the cost of the unit follows the A(1 − 1/k) pattern of sum-then-clip, measured on real clinical data.
+- **Main honesty point:** on eICU the APACHE score alone beats the private model; eICU measures the price, not a clinical benefit.
 - **Main practical lesson:** pretrain first; the head-only trick is for bandwidth, not accuracy.
 - **Main system result:** 90.8–96.1 % less uplink, 72.3–79.6 % less energy, ≤ 2.3 ms inference.
 - **Main audit:** record-level leaks (0.576), patient-level at floor (0.503).

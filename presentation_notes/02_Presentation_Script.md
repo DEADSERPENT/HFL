@@ -1,6 +1,6 @@
 # Presentation Script — Slide by Slide
 
-**Total duration:** about 20 minutes + questions (timings in brackets; compress the Results
+**Total duration:** about 21 minutes + questions (timings in brackets; compress the Results
 slides for a 15-minute slot, expand them for 30 minutes).
 **Figures:** all in `figures/` (PDF for slides, PNG for preview).
 **Style:** each slide has (1) what to put **on the slide**, (2) what to **say**, and (3) the
@@ -49,14 +49,15 @@ slides for a 15-minute slot, expand them for 30 minutes).
 - Differential privacy (DP-SGD): clip each unit's gradient + add noise → protects *the clipped unit*
 - Standard unit = **one record** (a 10-minute window)
 - One patient = many records: **~8 (VitalDB), ~28 (eICU)**
-- Group privacy: ε = 1 per record → **ε ≈ 8, δ ≈ 0.09 per patient**
+- Group privacy: ε = 1 per record → **ε ≈ 8, δ ≈ 0.09** for an average patient (8 records); **no bound** for the largest (64 records)
 
 **Say**
 > "Differential privacy is the standard defence. It bounds the influence of each training unit and
 > adds noise, so it protects whatever unit you clip. In nearly every system that unit is a record —
 > here a short window of signal. But each patient contributes many windows. A record-level guarantee
 > answers 'was this window used?', while a hospital must answer 'was this patient used?'. Converting
-> after the fact with group privacy turns ε of 1 into about 8, which supports no clinical claim. So
+> after the fact with group privacy turns ε of 1 into about 8 for an average patient, and into no
+> bound at all for the largest, which supports no clinical claim. So
 > the patient must be the unit from the start."
 
 ---
@@ -231,22 +232,44 @@ hierarchy + individual unit + all-tier accounting + audit.
 
 **On the slide**
 - ε = 0.9, δ = 10⁻⁵, every training patient, all tiers
-- VitalDB: 0.820 → **0.832** AUROC (cost **−1.18** pts) — no cost
+- VitalDB: 0.820 → **0.832** AUROC (cost **−1.18** pts) — private head not worse
 - eICU: 0.824 → 0.793 (cost **3.10** [1.55, 4.65]); end to end 3.88
 - Cost driven by the smallest hospitals
 
 **Say**
-> "On VitalDB the private model is actually slightly better than the non-private one — consistent
-> with the noise regularizing the small head. On eICU there is a resolved cost of about three AUROC
+> "On VitalDB the private head is not worse than the non-private one; its small edge is not
+> resolved once test patients are resampled, as the next slide shows. On eICU there is a resolved cost of about three AUROC
 > points, inconclusive against the two-point target, and about four end to end. The cost comes from
 > the smallest hospitals, which must add the most noise."
 
 ---
 
-## Slide 15 — Result 3: Initialization, Not Subset (RQ3)  [1:15]
+## Slide 15 — Result 3: Do the Results Survive Harder Tests? (RQ1)  [1:15]  ★
+
+**On the slide:** reference-score bar chart + bootstrap table + two numbers
+- Intervals that also resample **test patients** (and eICU **hospitals**): every verdict unchanged
+  — VitalDB [−2.95, +0.49] met · eICU [1.84, 4.29] inconclusive · end to end [2.63, 5.29] missed
+- VitalDB private model's mean predicted risk **0.001** vs true rate 0.189 → under-predicts risk
+- eICU: **APACHE alone 0.821** = non-private model (0.824), beats private model (0.793)
+- VitalDB: preoperative regression 0.748; our private model 0.832 (+0.083, resolved)
+
+**Say**
+> "We then tested the headline results harder, using only the saved models — no retraining, and
+> every model first reproduced its recorded score. Resampling the test patients, and on eICU whole
+> hospitals, leaves every verdict unchanged; the only change is that VitalDB's small edge for the
+> private model is no longer resolved, so we say 'not worse', not 'better'. The private models rank
+> patients well but badly under-predict risk, which is why they always predict the majority class
+> at 0.5; they would need recalibration. And the honest headline: on eICU the published APACHE score
+> alone matches our non-private model and beats the private one. APACHE needs no training on these
+> patients, so it costs no privacy. eICU is therefore our test bed for measuring the price of
+> patient-level privacy across 187 hospitals — not a clinical model."
+
+---
+
+## Slide 16 — Result 4: Initialization, Not Subset (RQ3)  [1:15]
 
 **On the slide:** `figures/fig05_init_vs_subset.pdf`
-- Init effect grows as ε tightens: **+0.199 AUROC at ε = 0.5** (WEAR +0.358)
+- Init effect grows as ε tightens: **+0.199 AUROC at ε = 0.5** (WEAR +0.358), with oracle encoders
 - Subset effect ≈ 0 at every finite ε
 - Head-only training is justified by communication, not accuracy
 
@@ -254,15 +277,19 @@ hierarchy + individual unit + all-tier accounting + audit.
 > "PP-HFM differs from standard private training in two ways: pretrained start and privatizing only
 > the head. We separated them. The pretrained start is worth up to 0.2 AUROC at the tightest budget
 > and grows as the budget tightens. Privatizing fewer parameters is worth essentially nothing. So the
-> practical lesson is: secure a legitimate pretrained initialization first."
+> practical lesson is: secure a legitimate pretrained initialization first. One caveat: these
+> encoders were pretrained on the training patients, so part of the effect is the value of
+> non-private access to them."
 
 ---
 
-## Slide 16 — Result 4: The k-Law (RQ2)  [2:00]  ★
+## Slide 17 — Result 5: The k-Law (RQ2)  [2:00]  ★
 
 **On the slide:** `figures/fig03_klaw.pdf` (optionally `fig04_arms.pdf`)
 - VitalDB: k = 1 gap ≈ 0 (control passes); grows to +0.087 AUPRC at k = 8
 - Fit A(1 − 1/k), A = 0.1015; out-of-sample prediction 0.090 vs 0.087 observed
+- A(1 − 1/k) follows from standard private-ERM rates for sum-then-clip: a pattern, not a new law
+- A matched-budget grid fails the k = 1 control (+0.040)
 - Patient-level model flat; record-level improves
 - eICU (pre-registered forecast): shape and saturation reproduce; magnitude ~1/9
 
@@ -273,29 +300,30 @@ hierarchy + individual unit + all-tier accounting + audit.
 > k = 8 value out of sample. The patient-level model stays flat while the record-level model keeps
 > improving, so protecting patients gets relatively more expensive as you collect more per patient.
 > We registered a forecast before building eICU: the shape transferred, the magnitude did not —
-> about one ninth. We also ruled out the budget and the clipping rule as explanations."
+> about one ninth. We ruled out the clipping rule as the explanation, and we report that a second,
+> matched-budget grid fails the k = 1 control, so part of the gap may come from the implementation."
 
 ---
 
-## Slide 17 — Result 5: Fusion and Ablation  [1:00]
+## Slide 18 — Result 6: Fusion and Ablation  [1:00]
 
 **On the slide:** `figures/fig06_fusion_map.pdf` (or a two-column table)
-- Fusion: VitalDB +0.037 AUROC; eICU none (one stream dominates); restored at parity (+0.029, 5/5 seeds)
-- Ablation: compression costs no accuracy (5× and 1.6× traffic); hierarchy costs ≈ 0.005;
+- Fusion: VitalDB +0.037 AUROC; eICU none (one stream dominates); restored at parity (+0.029, 5/5 seeds; t-test p = 0.019, signed-rank p = 0.0625)
+- Ablation: no resolved accuracy cost from compression (5× and 1.6× traffic) or the hierarchy (≈ 0.005, 3 seeds);
   removing privacy *lowers* AUROC (regularization)
 
 **Say**
 > "Fusion helps when the streams are balanced: clearly on VitalDB, not on eICU's natural data where
 > admission variables dominate — but when we weakened that stream to parity in a pre-specified
-> test, the gain appeared on all five seeds. The ablation shows compression and the hierarchy cost
-> essentially no accuracy while saving traffic."
+> test, the gain appeared on all five seeds. The ablation finds no resolved accuracy cost from
+> compression or the hierarchy, at three seeds, while they save traffic."
 
 ---
 
-## Slide 18 — Result 6: Membership-Inference Audit  [1:30]  ★
+## Slide 19 — Result 7: Membership-Inference Audit  [1:30]  ★
 
 **On the slide:** `figures/fig10_ablation_mia.pdf` (panel b) + MIA table
-- LiRA, 16 shadow models, patient-level, with a **positive control**
+- LiRA, 16 shadow models, patient-level, with a **positive control** (0.605 [0.528, 0.681] vs floor 0.553)
 - Control (no DP): 0.605 · Record-level DP: **0.576** (above floor) · Patient-level DP: **0.503** (at floor)
 - Paired difference +0.073 [0.054, 0.092], p < 0.001
 
@@ -308,7 +336,7 @@ hierarchy + individual unit + all-tier accounting + audit.
 
 ---
 
-## Slide 19 — Result 7: Comparison with Prior Systems  [1:00]
+## Slide 20 — Result 8: Comparison with Prior Systems  [1:00]
 
 **On the slide:** prior-systems table
 - vs HED-FL and FL2DP (re-implemented, same data/encoders/seeds)
@@ -318,45 +346,46 @@ hierarchy + individual unit + all-tier accounting + audit.
 
 **Say**
 > "Against re-implemented HED-FL and FL2DP, PP-HFM uploads two to four times less and leaks less. On
-> eICU HED-FL is more accurate, but it matches our own non-private reference, so that gap is exactly
-> the price of the patient guarantee. Interestingly, FL2DP adds noise yet leaks more than HED-FL —
+> eICU HED-FL is more accurate, but it shows no resolved difference from our own non-private
+> reference, so that gap is the price of the patient guarantee. Interestingly, FL2DP adds noise yet leaks more than HED-FL —
 > its mechanism has no finite ε, which only an audit reveals."
 
 ---
 
-## Slide 20 — Answers, Implications, Limitations  [1:15]
+## Slide 21 — Answers, Implications, Limitations  [1:15]
 
 **On the slide**
-- RQ1 yes, 0 cost (VitalDB) / ~3 pts (eICU) · RQ2 A(1 − 1/k) · RQ3 initialization · RQ4 targets met (except eICU utility, delivery < 8 edges)
+- RQ1 yes, not worse (VitalDB) / ~3 pts (eICU) · RQ2 the A(1 − 1/k) pattern of sum-then-clip · RQ3 initialization (oracle encoders) · RQ4 targets met (except eICU utility, delivery < 8 edges)
 - Recommendations: choose the unit explicitly · pretrain first · per-client calibration · use compression + edge tier
-- Limitations: oracle encoders on VitalDB/WEAR · 3-seed grids · simulated network/energy · audit VitalDB only
+- Limitations: oracle encoders on VitalDB/WEAR · private models under-predict risk · eICU: APACHE alone beats the private model · 3-seed grids · simulated network/energy · audit VitalDB only
 
 **Say**
 > "To summarize the answers… [read the RQ line]. For practitioners: choose the unit explicitly,
 > secure a pretrained initialization, calibrate per client, and use compression and the edge tier.
-> The main limitations are the oracle encoders on two datasets, three-seed grids, simulated network
-> and energy, and an audit on VitalDB only."
+> The main limitations are the oracle encoders on two datasets; the private models under-predict
+> risk; on eICU the APACHE score alone beats the private model; three-seed grids; simulated network
+> and energy; and an audit on VitalDB only."
 
 ---
 
-## Slide 21 — Conclusion and Future Work  [0:45]
+## Slide 22 — Conclusion and Future Work  [0:45]
 
 **On the slide**
 - Protecting **patients, not records**, is feasible in client–edge–cloud medical IoT
 - Cost depends on records per patient and the size of the smallest clients
-- Next: third corpus · cross-client patient sampling · mean-centred clipping · eICU audit
+- Next: third corpus · cross-client patient sampling · mean-centred clipping · private recalibration · eICU audit
 
 **Say**
-> "Protecting patients rather than records is feasible in a hierarchical deployment, with a proof,
-> complete accounting and large efficiency gains. Its cost depends mainly on how many records each
-> patient contributes and how small the smallest clients are. Thank you — I am happy to take
+> "Protecting patients rather than records is feasible in a hierarchical deployment, with complete
+> accounting and large efficiency gains, and its price can now be measured honestly. It depends
+> mainly on how many records each patient contributes and how small the smallest clients are. Thank you — I am happy to take
 > questions."
 
 ---
 
 ## Delivery Tips
 
-- The three ★ slides (8, 14, 16, 18) carry the research; slow down on them.
+- The ★ slides (8, 14, 15, 17, 19) carry the research; slow down on them.
 - Always say the **unit** when quoting a privacy number ("per patient", "record-level").
 - When a result is unresolved or missed, say it plainly — the pre-registration and the honest
   reporting are strengths, not weaknesses.
