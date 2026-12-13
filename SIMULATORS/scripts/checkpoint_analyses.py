@@ -50,7 +50,7 @@ ARMS = ("vitaldb_person", "eicu_a1", "eicu_a1_poolnorm")
 
 
 # ── stage 1: predictions ─────────────────────────────────────────────────────
-def predict_all(force=False):
+def predict_all(force=False, arms=ARMS):
     import torch
     from torch.utils.data import ConcatDataset, DataLoader, Subset
     from datasets import get_spec
@@ -60,7 +60,7 @@ def predict_all(force=False):
 
     CACHE.mkdir(parents=True, exist_ok=True)
     dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    for arm in ARMS:
+    for arm in arms:
         seeds = json.loads((O2B / arm / "o2b_paired.json").read_text())["seeds"]
         full_cache = {}
         for kind in ("dp", "nodp"):
@@ -299,9 +299,11 @@ def main():
     ap.add_argument("--n_boot", type=int, default=2000)
     ap.add_argument("--seed", type=int, default=20261212)
     ap.add_argument("--force", action="store_true")
+    ap.add_argument("--arms", nargs="+", default=list(ARMS),
+                    help="stage 1 only: arms to predict (e.g. the edge-sampling arms)")
     a = ap.parse_args()
     if a.stage in (None, 1):
-        predict_all(a.force)
+        predict_all(a.force, a.arms)
     if a.stage in (None, 2):
         analyze(a.n_boot, a.seed)
 

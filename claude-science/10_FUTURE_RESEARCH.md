@@ -6,13 +6,15 @@
 
 ## Priority 1 — Make the guarantee cheaper where it currently fails
 
-**F1. Small-client noise on eICU.** *Gap:* the eICU cost (3.10 / 3.88 AUROC
-points) is driven by small hospitals with q_k = 1 and σ up to 29.3.
-*Question:* does sampling patients across all clients of an edge (edge-level
-Poisson sampling with a joint accountant), or a minimum cohort size, bring the
-cost under two points at ε = 0.9? *Evidence needed:* paired 5-seed comparison
-on the A1 partition, same budget. *Risk:* edge-level sampling changes the trust
-model (the edge sees per-client contributions) — the threat model must be restated.
+**F1. Make edge-level sampling deployable.** *Done (2026-12-13):* sampling
+patients across all clients of an edge brings the eICU cost under two points
+at ε = 0.9 (0.21 [0.09, 0.32]; 0.35 [0.08, 0.61] end to end), paired 5-seed
+comparison on the A1 partition. *Remaining gap:* it needs secure aggregation
+with distributed noise (assumed, not simulated) and 2,322× the uplink of the
+per-client system. *Question:* can a communication-efficient protocol
+(compressed secure aggregation, fewer, larger edge steps, client subsampling)
+keep the utility at deployable traffic? *Evidence needed:* simulated secure
+aggregation with a discrete mechanism, uplink measured, same budget.
 
 **F2. Clipping around each individual's mean gradient.** *Gap:* the k-law
 cost; count-normalized clipping did not recover it (N2e failed). *Question:*

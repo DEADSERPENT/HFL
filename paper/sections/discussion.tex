@@ -223,7 +223,11 @@ required for an end-to-end guarantee has a measured and moderate cost.
 Third, compression should be used. Both compression components have no
 measurable effect on accuracy and account for most of the uplink reduction,
 and the edge tier provides further communication and energy savings without an
-accuracy penalty.
+accuracy penalty. Where clients are small and secure aggregation and much
+higher traffic are affordable, patients should be sampled across the clients
+of an edge rather than within each client: on the external corpus this removes
+most of the cost of privacy and its concentration on the smallest hospitals
+(Section~\ref{sec:results:privutil}).
 
 Fourth, the benefit of fusion should be established per task rather than
 assumed from the availability of two sensors. The gain is $0.0370$ in area
@@ -297,7 +301,10 @@ $[1.55, 4.65]$, an interval that spans the $2$-point requirement although the
 point estimate exceeds it, and $3.88$ $[2.60, 5.17]$ end to end, entirely
 above it; balanced accuracy meets it only with training-fitted constants; the cost falls mostly on the patients of the smallest
 hospitals ($10.2$ points on the smallest quarter), whose own updates are
-dominated by noise. On the wearable deployment the accuracy cost is $1.967$ pp
+dominated by noise. Edge-level sampling meets the requirement, $0.21$
+$[0.09, 0.32]$ and $0.35$ $[0.08, 0.61]$, but its secure aggregation was
+assumed rather than simulated and its traffic misses the uplink objective.
+On the wearable deployment the accuracy cost is $1.967$ pp
 with an interval of $[1.760, 2.173]$, which spans the requirement. The seed
 counts were fixed in advance and were not increased.
 

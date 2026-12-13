@@ -134,9 +134,25 @@ Open points (also in `evidence/unresolved_questions.md`):
   the LiRA audit budget (ε = 1.0 + 0.5) differ from the headline; any
   comparison across them must state the budget.
 
+## 7b. Variant: edge-level sampling (added 2026-12-13)
+
+`--sampling edge` in `SIMULATORS/model/training/hfl_trainer.py` (commit d969c60). Each edge e
+Poisson-samples patients from the union P_e of its clients at q_e = B/|P_e|; clients clip and sum
+their sampled patients' gradients; **one** Gaussian draw N(0, σ_e² C²) per edge step; T_e =
+R τ_e ⌊|P_e|/B⌋; σ_e by the same PRV bisection. A1 ⇒ each patient at one edge ⇒ parallel
+composition across edges (checked at start-up). Manuscript: `method.tex` (calibration subsection,
+"Edge-level sampling", and the paragraph after the proof of Theorem 1).
+
+Status: **mechanism VERIFIED in code; deployment assumptions NOT simulated.** The proof additionally
+needs secure aggregation (edge sees only the noisy sum; Bonawitz et al. 2017) and distributed,
+discretized noise with no colluding client (Kairouz et al. 2021); the guarantee is then
+computational. The simulation adds the noise centrally to the edge sum. Uplink is accounted as
+clients × steps × head parameters × 4 bytes (dense, per step).
+
 ## 8. What is *not* covered
 
 - Validation patients (checkpoint selection without noise) — disclosed.
+- Edge-level sampling's secure aggregation and distributed noise — assumed, not simulated.
 - Persons at several eICU hospitals in the source partition — bounded, disclosed.
 - VitalDB/WEAR end-to-end (oracle encoders, training-fitted constants) — disclosed.
 - Side channels (timing, payload size). Payload size per client is

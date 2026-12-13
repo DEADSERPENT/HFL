@@ -1,0 +1,15 @@
+{
+  "dataset": "eicu",
+  "split": "test",
+  "pooled_over_devices": true,
+  "accuracy": 0.9578014184397163,
+  "macro_auc": 0.8213825387046838,
+  "auprc": 0.23086972789194518,
+  "val_threshold": 7.819034181011375e-06,
+  "accuracy_valthr": 0.7642124850782951,
+  "balanced_accuracy_valthr": 0.7499131250258175,
+  "sensitivity_valthr": 0.7342956984774107,
+  "specificity_valthr": 0.7655305515742244,
+  "selected_on": "auc",
+  "best_val_auc": 0.8057878837733565
+}

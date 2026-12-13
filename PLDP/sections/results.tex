@@ -104,7 +104,10 @@ protected across all tiers at a training budget of $\varepsilon = 0.900$, $\delt
 person-partitioned VitalDB the private head is not worse than its
 non-private counterpart; on eICU it costs $3.10$
 AUROC points $[1.55, 4.65]$ for the training transcript and $3.88$
-$[2.60, 5.17]$ end to end.
+$[2.60, 5.17]$ end to end. Sampling patients across the hospitals of an edge
+instead of within each hospital reduces these costs to $0.21$ $[0.09, 0.32]$
+and $0.35$ $[0.08, 0.61]$, which meet the target, but requires secure
+aggregation and multiplies the uplink traffic.
 
 On both clinical corpora the guarantee covers each training patient's
 contribution to the training transcript; on eICU these runs
@@ -167,7 +170,25 @@ privacy unchanged within resolution: against the same configurations on the sour
 partition, paired by seed, the AUROC cost differs by $+0.01$ $[-0.72, +0.75]$
 points with training-fitted and by $-0.03$ $[-0.66, +0.60]$ with pool-fitted
 constants; on the source partition the end-to-end balanced-accuracy interval,
-$[1.57, 3.82]$, had spanned the target. \emph{WEAR.} Its guarantee is
+$[1.57, 3.82]$, had spanned the target.
+
+\emph{eICU, edge-level sampling.} The variant of
+Section~\ref{sec:method:calib} changes only the sampling unit. Every other
+setting of the two eICU arms is kept, and the reference is the same
+non-private runs. The two edges hold $39{,}112$ and $35{,}215$ training
+patients, so $q_e \approx 0.002$ and $\sigma_e = 1.38$--$1.43$, against a
+median $\sigma_k$ of $13.76$ under per-client sampling. Paired by seed, the
+private AUROC rises by $2.89$ points $[1.23, 4.55]$ on the training
+transcript and by $3.54$ $[2.10, 4.98]$ end to end. The cost of privacy falls
+to $0.21$ $[0.09, 0.32]$ and $0.35$ $[0.08, 0.61]$ AUROC points, both meeting
+the target. In AUPRC it is $1.48$ $[0.29, 2.68]$, spanning the threshold, and
+$0.67$ $[-0.32, 1.66]$; in balanced accuracy it is $0.10$ $[-0.50, 0.70]$
+and $0.58$ $[-0.35, 1.50]$. The budget is unchanged ($\varepsilon = 0.900$).
+The price is traffic: each of the $187$ clients sends a dense head update at
+every step, $1.2$~TB per cloud round. That is $2{,}322$ times the per-client
+system and $888$ times centralized training, so this variant misses O1. The
+secure aggregation it relies on was assumed, not simulated.
+\emph{WEAR.} Its guarantee is
 record-level, and the accuracy loss is $1.97$ pp $[1.76, 2.17]$, spanning the
 threshold.
 
@@ -260,8 +281,12 @@ that sample every patient at every step $0.1\,\%$, whereas the largest quarter
 contributes $90\,\%$ with $64\,\%$ of the weight. The private model loses most
 where a hospital's own updates are dominated by noise, so that it learns little
 specific to that hospital's patients: the price of patient-level privacy falls
-disproportionately on the patients of small hospitals. Establishing this as the
-cause requires retraining without them.
+disproportionately on the patients of small hospitals. Edge-level sampling
+keeps every hospital but gives all of their patients the edge's noise level.
+Under it, the smallest quarter's cost falls to $1.8$ $[-0.8, 4.1]$ ($2.1$
+$[-0.6, 4.9]$ end to end), and no quarter's cost is resolved. The concentration is
+therefore caused by sampling each hospital on its own, although the smallest hospitals'
+patients remain the hardest to predict.
 
 \emph{Reference scores.} On VitalDB a preoperative logistic regression
 reaches $0.748$ $[0.707, 0.789]$, and the private model exceeds it by

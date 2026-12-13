@@ -1,0 +1,67 @@
+{
+  "arm": "eicu_a1_edge",
+  "mechanism": {
+    "size_quartile_edges_persons": [
+      122.0,
+      242.0,
+      523.0
+    ],
+    "note": "edge-level sampling: one noise draw per edge step; per-hospital noise not defined"
+  },
+  "outcome_by_size_quartile": [
+    {
+      "quartile": 1,
+      "test_hospitals": 47,
+      "test_windows": 20439,
+      "test_positives": 687,
+      "auroc_nonprivate": 0.7677531964039681,
+      "auroc_private": 0.749551107679918,
+      "cost_pts": 1.8202088724050072,
+      "cost_ci_hospital_bootstrap": [
+        -0.7887586204842432,
+        4.1455618514508625
+      ]
+    },
+    {
+      "quartile": 2,
+      "test_hospitals": 46,
+      "test_windows": 59595,
+      "test_positives": 2140,
+      "auroc_nonprivate": 0.8371897942070877,
+      "auroc_private": 0.8411847963908364,
+      "cost_pts": -0.39950021837488414,
+      "cost_ci_hospital_bootstrap": [
+        -1.565025805218156,
+        0.5947115975507563
+      ]
+    },
+    {
+      "quartile": 3,
+      "test_hospitals": 47,
+      "test_windows": 126176,
+      "test_positives": 5482,
+      "auroc_nonprivate": 0.8162455266688318,
+      "auroc_private": 0.8109958223971233,
+      "cost_pts": 0.5249704271708366,
+      "cost_ci_hospital_bootstrap": [
+        -0.19029219511958395,
+        1.3556815251624081
+      ]
+    },
+    {
+      "quartile": 4,
+      "test_hospitals": 47,
+      "test_windows": 363430,
+      "test_positives": 15729,
+      "auroc_nonprivate": 0.8271040015282501,
+      "auroc_private": 0.8259966019397915,
+      "cost_pts": 0.11073995884587129,
+      "cost_ci_hospital_bootstrap": [
+        -0.22760377593306969,
+        0.4696426431537599
+      ]
+    }
+  ],
+  "proxy_note": "noise share is a first-order SGD proxy; the trainer uses Adam",
+  "causality": "not established; requires retraining without the small hospitals"
+}

@@ -177,6 +177,20 @@ using a different multiplier per client releases nothing further. Comparisons be
 multiplier $\sigma^{\star} = \max_k \sigma_k$ with R\'enyi accounting
 \cite{ref7, ref29}, which holds every configuration to the same noise.
 
+\emph{Edge-level sampling.} Per-client calibration leaves the smallest
+clients with large multipliers. As a variant, each edge $e$ instead draws one
+Poisson sample from the union $\mathcal{P}_e$ of its clients' patients, at
+rate $q_e = B/|\mathcal{P}_e|$; every client clips and sums its sampled
+patients' gradients, the sums are combined by secure aggregation
+\cite{ref39}, and one Gaussian draw $\mathcal{N}(0, \sigma_e^2 C^2)$ is added
+per edge step, shared among the clients as distributed noise \cite{ref40}.
+The edge sees only the noisy total, which is divided by
+$q_e|\mathcal{P}_e|$. With $T_e = R\,\tau_e\lfloor|\mathcal{P}_e|/B\rfloor$
+steps, $\sigma_e$ is set by \eqref{eq:sigma} with $q_e$, $T_e$ in place of
+$q_k$, $T_k$. Each client must transmit a dense head update at every step, so
+this variant trades uplink traffic for noise. Its secure-aggregation protocol
+is assumed rather than simulated (Section~\ref{sec:method:analysis}).
+
 \subsection{Hierarchical Aggregation and Update Encoding}
 \label{sec:method:agg}
 This stage combines the clients' private updates while keeping the uplink
@@ -273,6 +287,17 @@ weights of \eqref{eq:agg} and broadcast are functions of released outputs and
 public quantities, and selection on the validation cohort uses data disjoint
 from $p$; all are post-processing.
 \end{IEEEproof}
+
+\emph{Edge-level sampling.} Theorem~\ref{thm:guarantee} carries over to the variant of
+Section~\ref{sec:method:calib} with the edge in place of the client. By (A1)
+each patient is held by one client and therefore by one edge. Each edge
+step is a Poisson-subsampled Gaussian mechanism over $\mathcal{P}_e$ with
+rate $q_e$ and noise $\sigma_e C$, and edges act on disjoint patients. The
+proof additionally assumes that secure aggregation reveals to the edge only
+the noisy sum, and that no client colludes to remove its share of the noise.
+Against those, the guarantee is computational, and it requires a
+discretized mechanism \cite{ref40}; the experiments simulate the noisy sum
+directly.
 
 \emph{Adjacency and public sizes.} Adding or removing a patient changes the
 realized cohort, but not the mechanism: the rate, step count, multiplier,

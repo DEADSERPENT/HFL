@@ -65,7 +65,9 @@ cannot measure the loss); $^{\S}$on the wearable deployment, whose guarantee is
 record-level, it is the loss in accuracy over fifteen seeds. $^{\dagger}$An
 interval that spans its threshold, inconclusive at the pre-specified sample
 size (external deployment: $[1.55, 4.65]$, point estimate above the threshold;
-end to end $3.88$ $[2.60, 5.17]$, not met). $^{\ast}$Not met. Clin., Wear., Ext.: clinical, wearable and external
+end to end $3.88$ $[2.60, 5.17]$, not met; with edge-level sampling
+$0.21$ $[0.09, 0.32]$ and $0.35$ $[0.08, 0.61]$, met at $2{,}322$ times the
+uplink). $^{\ast}$Not met. Clin., Wear., Ext.: clinical, wearable and external
 deployments. Clinical O2a and O2b are person-level, other rows case-level.
 External O2a and O2b use the partition with each person at one hospital, other
 rows the source partition (Section~\ref{sec:method:privacy}).}
@@ -224,6 +226,28 @@ leaves the cost unchanged within resolution; on the source partition the
 end-to-end balanced-accuracy interval, $[1.57, 3.82]$, had spanned the
 target.
 
+Edge-level sampling (Section~\ref{sec:method:calib}) changes only the
+sampling unit. All other settings of the two external arms are kept, and the
+reference is the same non-private runs. The two edges hold $39{,}112$ and
+$35{,}215$ training patients, so the sampling rate is about $0.002$ and the
+multipliers are $1.38$ and $1.43$, against a median of $13.76$ under
+per-client sampling. Paired by seed, the private model gains $2.89$ points of
+area under the ROC curve $[1.23, 4.55]$ on the training transcript and $3.54$
+$[2.10, 4.98]$ end to end. The cost of privacy falls to $0.21$ points
+$[0.09, 0.32]$ and $0.35$ $[0.08, 0.61]$, both of which meet the objective.
+In average precision the cost is $1.48$ $[0.29, 2.68]$, an interval that
+spans the threshold, and $0.67$ $[-0.32, 1.66]$; in balanced accuracy it is
+$0.10$ $[-0.50, 0.70]$ and $0.58$ $[-0.35, 1.50]$. The training budget is
+unchanged at $0.900$.
+
+The price is traffic. To contribute to the secure sum, each of the $187$
+clients sends a dense head update at every step. That is $1.2$~TB per cloud
+round, $2{,}322$ times the per-client system and $888$ times centralized
+training, so the variant misses the traffic objective by a wide margin. The
+secure aggregation and distributed noise it relies on were assumed, not
+simulated. The variant therefore establishes where the external cost
+comes from, not a deployable configuration.
+
 On the wearable deployment, where the guarantee is record-level, the loss in
 accuracy is $1.967$ pp with an interval of $[1.760, 2.173]$ over fifteen seeds.
 The interval spans the $2$ pp threshold, so this objective is
@@ -299,8 +323,12 @@ that sample every patient at every step $0.1\,\%$, whereas the largest quarter
 contributes $90\,\%$ with $64\,\%$ of the weight. The private model loses most
 where a hospital's own updates are dominated by noise, so that it learns little
 specific to that hospital's patients: the price of patient-level privacy falls
-disproportionately on the patients of small hospitals. Establishing this as the
-cause requires retraining without them.
+disproportionately on the patients of small hospitals. Edge-level sampling
+keeps every hospital but gives all of their patients the edge's noise level.
+Under it, the smallest quarter's cost falls to $1.8$ $[-0.8, 4.1]$ ($2.1$
+$[-0.6, 4.9]$ end to end), and no quarter's cost is resolved. The concentration is
+therefore caused by sampling each hospital on its own, although the smallest hospitals'
+patients remain the hardest to predict.
 
 \emph{Reference scores.} On VitalDB a preoperative logistic regression
 reaches $0.748$ $[0.707, 0.789]$, and the private model exceeds it by

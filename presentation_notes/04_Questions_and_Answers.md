@@ -99,9 +99,11 @@ It is reported as it is: 3.10 [1.55, 4.65] is inconclusive under the pre-specifi
 and 3.88 end to end is a miss. The cost is uneven: on patients of the smallest quarter of hospitals
 it is 10.2 points [4.2, 16.7], against 0.5–3.8 elsewhere. Those hospitals need the most noise, but
 with their small weights they add only 0.2 % of the noise in the global model; their own updates are
-mostly noise, so the private model learns little specific to their patients. Cross-client sampling at
-the edge or a minimum cohort size are the remedies, listed as future work; proving the cause needs
-retraining. Non-private HED-FL shows no resolved difference from our
+mostly noise, so the private model learns little specific to their patients. We tested the remedy:
+sampling patients across all hospitals of an edge, with everything else unchanged, cuts the cost to
+0.21 [0.09, 0.32] (0.35 [0.08, 0.61] end to end), which meets the target, and the smallest quarter's
+cost to 1.8 [−0.8, 4.1]. It needs secure aggregation (assumed, not simulated) and 2,322× the uplink,
+so the headline system keeps per-client sampling. Non-private HED-FL shows no resolved difference from our
 non-private reference, so this gap is the price of the guarantee. The verdicts are unchanged when test
 patients and hospitals are resampled (Q31).
 
@@ -202,7 +204,8 @@ to pretrain encoders. VitalDB was rebuilt at person level after we found 55 of 9
 had a training case in the case-level split.
 
 **Q30. What would you do next?**
-Test a third corpus; sample patients across all clients of an edge so small hospitals are not alone;
+Test a third corpus; make edge-level sampling communication-efficient (it already meets the eICU target,
+at 2,322× the uplink) and evaluate its secure aggregation;
 clip around each person's mean gradient, which has rates that improve with k; extend the audit to
 eICU; and validate on physical edge hardware.
 

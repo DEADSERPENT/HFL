@@ -1,0 +1,19 @@
+{
+  "dataset": "eicu",
+  "seed": 42,
+  "rounds": 10,
+  "select_on": "auc",
+  "best_val": 0.8074137727250738,
+  "selected_round": 7,
+  "epsilon_spent": 0.9,
+  "uplink_bytes_total": 12158671683200,
+  "test": {
+    "accuracy": 0.9578014184397163,
+    "macro_auc": 0.8136157640819714,
+    "auprc": 0.23569175111489687,
+    "n_groups": 27816,
+    "case_accuracy": 0.9630788035662928,
+    "case_auc": 0.8320901016537947,
+    "case_auprc": 0.24184131469965042
+  }
+}

@@ -58,7 +58,8 @@ Do not try to obtain them. Claims that depend on them stay at their recorded sta
   encoders violate assumption A2, so results compare the private head only.
 - Several results are **negative or inconclusive** and must stay that way:
   eICU utility cost 3.10 [1.55, 4.65] (inconclusive) and 3.88 end to end
-  (missed); WEAR 1.97 pp (inconclusive); eICU update delivery 97.83 % at two
+  (missed) — edge-level sampling meets the target (0.21 / 0.35) only at
+  2,322× the uplink and with secure aggregation assumed, not simulated; WEAR 1.97 pp (inconclusive); eICU update delivery 97.83 % at two
   edges (fails, met from eight edges); private conformal threshold fails
   coverage; the eICU k-law magnitude is about one ninth of the forecast.
 - The research was **frozen on 2026-11-04**: no new experiments are part of

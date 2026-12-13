@@ -385,6 +385,7 @@ base rate.
 | VitalDB (person-level) | 0.8200 | **0.8318** | **−1.18** [−1.63, −0.73], p = 0.002 | Met — private is *not worse* (edge not resolved under test resampling, §12.2a) |
 | eICU, training transcript | 0.8239 | 0.7929 | 3.10 [1.55, 4.65] | Inconclusive (interval spans 2) |
 | eICU, end to end | — | — | 3.88 [2.60, 5.17] | Missed |
+| eICU, edge-level sampling (transcript / end to end) | 0.8239 / 0.8208 | 0.8218 / 0.8173 | 0.21 [0.09, 0.32] / 0.35 [0.08, 0.61] | Met — but 2,322× uplink, secure aggregation assumed |
 | WEAR (record-level) | — | — | 1.97 pp [1.76, 2.17] accuracy | Inconclusive |
 
 - **Why does VitalDB private look slightly better?** The edge is not resolved once test patients
@@ -397,7 +398,16 @@ base rate.
   with their small public weights they contribute 0.2 % of the injected noise (the largest quarter
   contributes 90 %). Their own updates are dominated by noise, so the private model learns little
   specific to their patients: **the price of patient-level privacy falls on small hospitals'
-  patients.** (Inference-only analysis; the cause would need retraining to prove.)
+  patients.**
+- **Does changing the sampling unit fix it?** Yes, at a price. With *edge-level sampling* each edge
+  draws one Poisson sample over all its hospitals' patients (q_e ≈ 0.002, σ_e = 1.38–1.43 instead of
+  a median σ_k of 13.76), and the clients' clipped sums are combined by secure aggregation with one
+  shared noise draw per step. Everything else is unchanged, including ε = 0.9. The cost falls to
+  **0.21 [0.09, 0.32]** (transcript) and **0.35 [0.08, 0.61]** (end to end), meeting the target, and
+  the smallest quarter's cost to 1.8 [−0.8, 4.1], with no quarter resolved. The price: every client
+  sends a dense head update at every step, **1.2 TB per cloud round, 2,322× the per-client system and
+  888× centralized training**, so O1 is missed; and the secure aggregation was assumed, not simulated.
+  It shows where the cost comes from; it is not yet a deployable configuration.
 - **Cost of the unit (record → patient), VitalDB person-level, ε = 1:** AUROC −0.0170
   (0.8423 → 0.8254); AUPRC −0.0582. Two effects: fewer sampled units (33,491 records → 4,221
   patients) and clipping of summed gradients.
@@ -602,7 +612,7 @@ Re-implemented under identical data, encoders, rounds and seeds.
 
 | RQ | Answer |
 |----|--------|
-| RQ1 | **Yes.** Enforced and accounted across all tiers at ε = 0.9 (proof + ledger + independent recomputation). Not worse on VitalDB; 3.1 pts on eICU (3.9 end to end), falling mostly on patients of the smallest hospitals (10.2 pts). Verdicts survive test-patient and hospital resampling. On eICU the APACHE score alone beats the private model. |
+| RQ1 | **Yes.** Enforced and accounted across all tiers at ε = 0.9 (proof + ledger + independent recomputation). Not worse on VitalDB; 3.1 pts on eICU (3.9 end to end), falling mostly on patients of the smallest hospitals (10.2 pts); edge-level sampling cuts it to 0.2 / 0.35 at 2,322× the uplink. Verdicts survive test-patient and hospital resampling. On eICU the APACHE score alone beats the private model. |
 | RQ2 | The cost follows the **A(1 − 1/k)** pattern of sum-then-clip: zero at k = 1, grows and saturates. Shape transfers to eICU; magnitude is corpus-dependent (≈ 1/9). |
 | RQ3 | With oracle encoders, **pretrained initialization** (up to +0.199 AUROC at ε = 0.5), not the smaller privatized subset (≈ 0). |
 | RQ4 | Uplink, latency and energy targets met on all three corpora; eICU delivery needs ≥ 8 edges. Less traffic and less measured leakage than HED-FL and FL2DP; audit separates the units. |
@@ -614,7 +624,8 @@ Re-implemented under identical data, encoders, rounds and seeds.
 1. **Choose the unit explicitly** and price it in records per individual — a record-level budget
    bounds the wrong quantity when individuals contribute many records.
 2. **Secure a legitimate pretrained initialization** before tuning anything else.
-3. **Calibrate each client to its own population** and consider a minimum cohort size, since the
+3. **Calibrate each client to its own population**; where secure aggregation and much more traffic
+   are affordable, sample patients across an edge's clients instead, since the
    patients of the smallest hospitals bear most of the cost (10.2 pts on the smallest quarter;
    29.34 worst-case vs. 13.76 median multiplier on eICU).
 4. **Use compression and the edge tier** — they cut traffic and energy with no resolved accuracy
@@ -645,7 +656,8 @@ Re-implemented under identical data, encoders, rounds and seeds.
 ## 16. Future Work
 
 - Test a **third corpus** to separate corpus effects from the k-law magnitude.
-- **Sample patients across the clients of an edge.**
+- **Make edge-level sampling communication-efficient** and evaluate its secure aggregation (it meets
+  the eICU target, but at 2,322× the uplink).
 - **Clip around each individual's mean gradient** to recover the cost of the unit.
 - **Private recalibration** of predicted risk, and private checkpoint selection.
 - **Extend the membership-inference audit to eICU** (~160 GPU hours).

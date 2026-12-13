@@ -41,6 +41,8 @@ Source: `phase5/o2b_system/<arm>/o2b_paired.json` (metric `macro_auc`).
 | VitalDB case-level, disjoint encoders (F2) | 0.8237 | 0.8252 | +0.14 [−0.33, +0.62] | 0.447 | |
 | eICU A1, training transcript | 0.7929 | 0.8239 | 3.10 [1.55, 4.65] | 0.005 | **inconclusive**; verified |
 | eICU A1, end to end (pool-fitted) | 0.7820 | 0.8208 | 3.88 [2.60, 5.17] | 0.001 | **missed**; verified |
+| eICU A1, transcript, **edge-level sampling** | 0.8218 | 0.8239 | 0.21 [0.09, 0.32] | 0.007 | **met**; 2,322× uplink; secure aggregation assumed (2026-12-13) |
+| eICU A1, end to end, **edge-level sampling** | 0.8173 | 0.8208 | 0.35 [0.08, 0.61] | 0.022 | **met**; same caveats |
 | eICU source partition, transcript | 0.7936 | 0.8245 | 3.09 [1.37, 4.81] | 0.008 | historical |
 | eICU source partition, end to end | 0.7819 | 0.8209 | 3.91 [2.40, 5.42] | 0.002 | historical |
 
@@ -59,7 +61,21 @@ smallest quarter of hospitals (12–120 persons) the cost is 10.2 [4.2, 16.7] AU
 0.5 [−2.6, +3.5], 3.8 [1.6, 6.2] and 2.9 [1.5, 4.5]. Their noise share in the global model is
 0.2 % (weight 3.5 %); the largest quarter's is 90 % (weight 64 %); the 23 q_k = 1 hospitals
 contribute 0.1 %. The earlier explanation "the smallest hospitals set the cost through their noise"
-is therefore corrected: the cost falls on their patients, not through their noise. Causality untested.
+is therefore corrected: the cost falls on their patients, not through their noise.
+
+Edge-level sampling (2026-12-13; `--sampling edge` in `hfl_trainer.py`, driver
+`SIMULATORS/scripts/run_edge_sampling_eicu.sh`, summary `phase5/o2b_system/edge_sampling_summary.json`
+from `scripts/edge_sampling_summary.py`). Each edge draws one Poisson sample over the union of its
+hospitals' patients (q_e ≈ 0.002, σ_e = 1.38–1.43 vs. median σ_k 13.76), one noise draw per edge
+step; only the sampling unit changes, ε_train = 0.9 unchanged, same non-private references.
+AUROC cost 0.21 [0.09, 0.32] (transcript) and 0.35 [0.08, 0.61] (end to end): **met**. Private AUROC
++2.89 [1.23, 4.55] and +3.54 [2.10, 4.98] over per-client sampling, paired by seed. AUPRC cost
+1.48 [0.29, 2.68] (spans) and 0.67 [−0.32, 1.66]; balanced accuracy 0.10 [−0.50, 0.70] and
+0.58 [−0.35, 1.50]. Smallest-quarter cost 1.8 [−0.8, 4.1] (2.1 [−0.6, 4.9] end to end); no
+quarter resolved, so changing the sampling unit removes the concentration. **Caveats:** requires
+secure aggregation with distributed noise (assumed, not simulated; computational guarantee); every
+client sends a dense head update per step, 1.2 TB per cloud round = 2,322× the per-client system,
+888× centralized → misses O1. Not a deployable configuration as run.
 
 ## 3. Cost of the unit (record vs. patient, matched ε = 1, VitalDB, 5 seeds)
 
@@ -189,6 +205,7 @@ private model exceeds the preoperative regression by +0.083 [0.046, 0.119].
 |---|---|
 | eICU O2b, training transcript 3.10 [1.55, 4.65] | inconclusive |
 | eICU O2b, end to end 3.88 [2.60, 5.17]; balanced acc. 2.80 | missed |
+| eICU edge-level sampling: uplink 2,322× per-client, 888× centralized | O1 missed by the variant; secure aggregation unsimulated |
 | WEAR O2b 1.97 pp | inconclusive |
 | eICU O3b at 2 edges 97.83 % | fails (met from 8 edges) |
 | Private conformal threshold (per-client, ε_conf = 0.1) | fails coverage; reported as a negative result |

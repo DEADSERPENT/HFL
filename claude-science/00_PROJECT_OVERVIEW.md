@@ -3,7 +3,7 @@
 > Source: `PLDP/sections/introduction.tex`, `model.tex`, `method.tex`,
 > `discussion.tex`, `conclusion.tex`; results from `SIMULATORS/results/RESULTS_FINAL.md`.
 > Status: **summarized from the manuscript**; numbers re-checked against result
-> files by `PLDP/validate_paper.py` (120/120 checks passed on 2026-12-11).
+> files by `PLDP/validate_paper.py` (192/192 checks passed on 2026-12-13).
 
 ## 1. Motivation
 
@@ -109,6 +109,7 @@ Details: `03_PRIVACY_METHODOLOGY.md`.
 | VitalDB (person-level) AUROC cost | −1.18 pts [−1.63, −0.73] (private better) | O2b met |
 | eICU AUROC cost, training transcript | 3.10 pts [1.55, 4.65] | O2b **inconclusive** |
 | eICU AUROC cost, end to end | 3.88 pts [2.60, 5.17] | O2b **missed** |
+| eICU cost with edge-level sampling (transcript / end to end) | 0.21 [0.09, 0.32] / 0.35 [0.08, 0.61] | met, but 2,322× uplink (O1 missed) and secure aggregation assumed |
 | WEAR accuracy loss (record-level) | 1.97 pp [1.76, 2.17] | O2b **inconclusive** |
 | eICU update delivery at 2 edges | 97.83 % | O3b **fails**; met from 8 edges |
 | k-law amplitude, VitalDB | A = 0.1015 | eICU shape transfers, magnitude ≈ 1/9 of forecast |
@@ -122,11 +123,14 @@ Protecting the patient matches the question regulators and ethics boards ask:
 clinical corpora and identifies the drivers: the records per patient and the
 client sizes: the cost falls hardest on patients of the smallest hospitals
 (10.2 AUROC points on the smallest quarter), even though their noise is a small
-share of the global model's.
+share of the global model's. Sampling patients across the hospitals of an edge
+removes most of that cost (1.8 points on the smallest quarter, not resolved),
+at 2,322 times the uplink.
 
 ## 10. Limitations (manuscript §VII-C, abbreviated)
 
 - eICU utility cost inconclusive (transcript) and missed (end to end); WEAR inconclusive.
+  Edge-level sampling meets the eICU target only at 2,322× the uplink, with secure aggregation assumed.
 - VitalDB and WEAR use oracle encoders (violate A2): their results compare the private head.
 - Most VitalDB analyses other than the privacy cost, cost of the unit, baselines and audit are case-level.
 - Scaling grids and recipe sweep use three seeds; eICU k-gaps would need ~25 seeds.

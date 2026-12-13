@@ -302,6 +302,43 @@ def group_c():
           m["by_quartile"][0]["noise_share"] < m["by_quartile"][0]["weight_share"]
           and q[0]["cost_ci_hospital_bootstrap"][0] > max(g["cost_pts"] for g in q[1:]))
 
+    # edge-level sampling on eICU (edge_sampling_summary.json)
+    es = load(P5 / "o2b_system" / "edge_sampling_summary.json")
+    for arm, label in (("eicu_a1", "transcript"), ("eicu_a1_poolnorm", "end to end")):
+        o = es["arms"][arm]
+        c = o["cost_pts"]
+        claim(f"edge sampling {label} AUROC cost", f"{c['macro_auc']['mean']:.2f}", "edge_sampling_summary", "results")
+        for sec, nd in (("results", 2), ("conclusion", 1)):
+            claim(f"edge sampling {label} AUROC CI low ({sec})", f"{c['macro_auc']['ci'][0]:.{nd}f}",
+                  "edge_sampling_summary", sec)
+            claim(f"edge sampling {label} AUROC CI high ({sec})", f"{c['macro_auc']['ci'][1]:.{nd}f}",
+                  "edge_sampling_summary", sec)
+        for m in ("auprc", "balanced_accuracy_valthr"):
+            claim(f"edge sampling {label} {m} cost", f"{c[m]['mean']:.2f}", "edge_sampling_summary", "results")
+        d = o["edge_minus_client_private_pts"]["macro_auc"]
+        claim(f"edge minus client private AUROC, {label}", f"{d['mean']:.2f}", "edge_sampling_summary", "results")
+        check("C", f"edge sampling {label}: private AUROC gain resolved", d["ci"][0] > 0,
+              f"[{d['ci'][0]:.2f}, {d['ci'][1]:.2f}]")
+        check("D", f"edge sampling {label}: AUROC cost meets the 2-point rule", c["macro_auc"]["ci"][1] <= 2.0)
+        check("C", f"edge sampling {label}: training budget unchanged", o["eps_train_max"] <= o["eps_train_client_arm_max"] + 1e-6,
+              f"{o['eps_train_max']:.4f} vs {o['eps_train_client_arm_max']:.4f}")
+        q1 = o["cost_by_size_quarter_edge"][0]
+        claim(f"edge sampling {label} smallest-quarter cost", f"{q1['cost']:.1f}", "eicu_hospital_analysis", "results")
+        claim(f"edge sampling {label} smallest-quarter CI high", f"{q1['ci'][1]:.1f}", "eicu_hospital_analysis", "results")
+        check("C", f"edge sampling {label}: no size quarter's cost resolved (as stated)",
+              all(g["ci"][0] <= 0 <= g["ci"][1] for g in o["cost_by_size_quarter_edge"]))
+    u = es["arms"]["eicu_a1"]["uplink_bytes_per_round"]
+    claim("edge sampling uplink vs per-client system", f"{u['edge_over_client']:,.0f}".replace(",", "{,}"),
+          "edge_sampling_summary", "results")
+    claim("edge sampling uplink vs centralized", f"{u['edge_over_centralized']:.0f}", "edge_sampling_summary", "results")
+    claim("edge sampling uplink per round [TB]", f"{u['edge'] / 1e12:.1f}", "edge_sampling_summary", "results")
+    sig = es["arms"]["eicu_a1"]["sigma_e"]
+    for v in sig:
+        claim("edge noise multiplier", f"{v:.2f}", "edge_sampling_summary", "results")
+    check("D", "edge sampling: uplink objective miss and unsimulated secure aggregation disclosed",
+          "misses O1" in tex("results") and "assumed, not simulated" in tex("results")
+          and "secure aggregation" in tex("abstract"))
+
     # fusion balance test (fusbal_test_n0.4.json)
     f = load(P5 / "fusbal_test_n0.4.json")
     claim("eICU titrated fusion gain", f"{f['fusion_gain_auroc']:.4f}", "fusbal_test", "results")

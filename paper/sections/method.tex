@@ -409,6 +409,22 @@ details are stated as part of the method because violations of either are not
 detectable from training logs and can only be found by independent
 recomputation.
 
+\emph{Edge-level sampling.} Per-client calibration leaves the smallest
+clients with the largest multipliers, and their own updates are then
+dominated by noise. As a variant, each edge $e$ draws one Poisson sample
+from the union $\mathcal{P}_e$ of its clients' patients, at rate
+$q_e = B/|\mathcal{P}_e|$. Each client clips and sums the gradients of its
+sampled patients. The sums are combined by secure aggregation \cite{ref39},
+and one Gaussian draw $\mathcal{N}(0, \sigma_e^2 C^2)$ per edge step is added,
+shared among the clients as distributed noise \cite{ref40}. The edge observes
+only the noisy total, which it divides by the public $q_e|\mathcal{P}_e|$. The
+multiplier $\sigma_e$ is calibrated as in Eq.~\eqref{eq:6}, with $q_e$ and
+$T_e = R\,\tau_e\lfloor|\mathcal{P}_e|/B\rfloor$ in place of $q_k$ and $T_k$.
+Because each client must contribute to the sum at every step, it transmits a
+dense head update per step instead of one compressed update per edge round:
+the variant trades uplink traffic for noise. Its secure-aggregation protocol
+is assumed, not simulated.
+
 \subsection{Two-Tier Hierarchical Aggregation}
 \label{sec:method:agg}
 
@@ -841,6 +857,16 @@ weights of Eqs.~\eqref{eq:8}--\eqref{eq:9}, and broadcast are functions of
 released outputs and public quantities, and selection on the validation cohort
 uses data disjoint from $p$ by (A1); all are post-processing.
 \end{IEEEproof}
+
+\emph{Edge-level sampling.} Theorem~\ref{thm:guarantee} carries over to the
+variant of Section~\ref{sec:method:calib} with the edge in place of the client.
+By (A1) each patient is held by one client and therefore by one edge. Each
+edge step is a Poisson-subsampled Gaussian mechanism over $\mathcal{P}_e$ with
+rate $q_e$ and noise $\sigma_e C$, and the edges act on disjoint patients. The
+proof additionally assumes that secure aggregation reveals to the edge only
+the noisy sum and that no client colludes to remove its share of the noise.
+Against those, the guarantee is computational, and it requires a discretized
+mechanism \cite{ref40}; the experiments simulate the noisy sum directly.
 
 \begin{corollary}[Coincidence of the units]
 \label{cor:k1}

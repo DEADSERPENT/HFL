@@ -41,13 +41,19 @@ sys.path.insert(0, str(SIM / "model" / "privacy"))
 sys.path.insert(0, str(SIM / "scripts"))
 from checkpoint_analyses import WeightedAUC, load_pred  # noqa: E402
 
-ARM = "eicu_a1"
-O2B = SIM / "results" / "phase5" / "o2b_system" / ARM
-OUT = SIM / "results" / "phase5" / "checkpoint_analyses" / "eicu_hospital_analysis.json"
+ROOT = SIM / "results" / "phase5" / "o2b_system"
+OUTDIR = SIM / "results" / "phase5" / "checkpoint_analyses"
 
 
-def main(n_boot=2000, seed=20261212):
+def main(arm="eicu_a1", n_boot=2000, seed=20261212):
+    """arm: eicu_a1 (client-level sampling, with the mechanism check) or an
+    edge-sampling arm such as eicu_a1_edge (outcome part only: with one noise
+    draw per edge there are no per-hospital noise multipliers to compare)."""
     import torch
+    ARM, O2B = arm, ROOT / arm
+    edge = arm.endswith("_edge")
+    OUT = OUTDIR / ("eicu_hospital_analysis.json" if arm == "eicu_a1"
+                    else f"eicu_hospital_analysis_{arm}.json")
     from patient_dp import patient_level_noise_multipliers_per_client
     rng = np.random.default_rng(seed)
     seeds = json.loads((O2B / "o2b_paired.json").read_text())["seeds"]
@@ -65,9 +71,9 @@ def main(n_boot=2000, seed=20261212):
     # ── A. mechanism ────────────────────────────────────────────────────────
     sig = np.array(patient_level_noise_multipliers_per_client(
         eps, delta, P.tolist(), B, calls, 1, accountant=ck["accountant"]))
-    logged = (4.8540, 13.7634, 29.3377)          # from train.log of this arm
+    logged = (4.8540, 13.7634, 29.3377)          # from train.log of the client-level arm
     got = (sig.min(), float(np.median(sig)), sig.max())
-    if not np.allclose(got, logged, atol=2e-3):
+    if not edge and not np.allclose(got, logged, atol=2e-3):
         raise SystemExit(f"[FATAL] sigma_k does not reproduce the log: {got} vs {logged}")
     q = np.minimum(1.0, B / P)
     S = np.maximum(1, P // B)
@@ -125,10 +131,13 @@ def main(n_boot=2000, seed=20261212):
                       "cost_pts": float(cost), "cost_ci_hospital_bootstrap": [float(lo), float(hi)]})
         print(f"[test] Q{g+1}: {len(hs):3d} hospitals  cost {cost:+.2f} [{lo:+.2f}, {hi:+.2f}]  "
               f"AUROC {out_g[-1]['auroc_nonprivate']:.4f} -> {out_g[-1]['auroc_private']:.4f}")
-    for qd in mech["by_quartile"]:
+    if edge:                                       # mechanism describes client-level sampling only
+        mech = {"size_quartile_edges_persons": mech["size_quartile_edges_persons"],
+                "note": "edge-level sampling: one noise draw per edge step; per-hospital noise not defined"}
+    for qd in mech.get("by_quartile", []):
         print(f"[mech] Q{qd['quartile']}: persons {qd['persons_range']}  sigma {qd['median_sigma']:.2f}  "
               f"weight {100*qd['weight_share']:.1f}%  noise {100*qd['noise_share']:.1f}%")
-    print(f"[mech] q_k = 1 clients: {mech['clients_sampling_all_patients_q1']}  weight "
+    if not edge: print(f"[mech] q_k = 1 clients: {mech['clients_sampling_all_patients_q1']}  weight "
           f"{100*mech['q1_clients']['weight_share']:.1f}%  noise {100*mech['q1_clients']['noise_share']:.1f}%")
     res = {"arm": ARM, "mechanism": mech, "outcome_by_size_quartile": out_g,
            "proxy_note": "noise share is a first-order SGD proxy; the trainer uses Adam",
@@ -138,4 +147,4 @@ def main(n_boot=2000, seed=20261212):
 
 
 if __name__ == "__main__":
-    main()
+    main(*(sys.argv[1:2] or ["eicu_a1"]))

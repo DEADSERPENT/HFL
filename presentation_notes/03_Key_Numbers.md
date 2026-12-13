@@ -61,6 +61,13 @@ Print this page and keep it beside you while presenting. All values are from the
   **10.2 [4.2, 16.7]** · then 0.5 [−2.6, +3.5] · 3.8 [1.6, 6.2] · 2.9 [1.5, 4.5]
 - Noise share in the global model: smallest quarter **0.2 %** (weight 3.5 %); largest **90 %** (weight 64 %);
   23 hospitals with q = 1 contribute 0.1 %
+- **Edge-level sampling** (one Poisson sample per edge over all its hospitals' patients, one noise draw
+  per edge step; needs secure aggregation — **assumed, not simulated**): σ_e = 1.38–1.43 (vs median σ_k 13.76)
+  - AUROC cost **0.21 [0.09, 0.32]** transcript, **0.35 [0.08, 0.61]** end to end → **meets ≤ 2** (same ε = 0.9)
+  - Private AUROC +2.89 [1.23, 4.55] / +3.54 [2.10, 4.98] vs per-client sampling, paired by seed
+  - AUPRC cost 1.48 [0.29, 2.68] (spans) / 0.67 [−0.32, 1.66]; balanced acc. 0.10 / 0.58 (met)
+  - Smallest quarter: 10.2 → **1.8 [−0.8, 4.1]** (2.1 end to end); no quarter resolved
+  - Price: **1.2 TB uplink per cloud round = 2,322× the per-client system, 888× centralized → misses O1**
 
 ## Initialization vs Subset (RQ3) — oracle encoders
 - Init effect at ε = 0.5: **+0.199** (VitalDB), **+0.358** (WEAR)

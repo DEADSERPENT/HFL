@@ -61,9 +61,10 @@ record-level budget bounds the wrong quantity. Second, secure a legitimate
 pretrained initialization before tuning anything else; under a tight budget
 it is the largest effect measured here. Third, calibrate each client to its
 own population (on eICU a single worst-case multiplier would impose $29.34$
-on every hospital against a median need of $13.76$), and consider a minimum
-cohort size or cross-client sampling, since the patients of the smallest
-hospitals bear most of the cost. Fourth, use
+on every hospital against a median need of $13.76$). Where secure aggregation
+and the traffic are affordable, sample patients across the clients of an
+edge: on eICU this removes most of the cost and its concentration on the
+patients of the smallest hospitals, at $2{,}322$ times the uplink. Fourth, use
 compression and the edge tier, which cut traffic and energy at no measurable
 cost in accuracy, and establish fusion per task. Before deployment, the
 end-to-end conditions should hold, with disjoint pretrained encoders and
@@ -73,7 +74,10 @@ confirmed on physical hardware.
 
 \subsection{Limitations}
 \emph{Utility.} On eICU the cost of the guarantee is inconclusive against the
-two-point target and exceeds it end to end (Section~\ref{sec:results:privacy});
+two-point target and exceeds it end to end (Section~\ref{sec:results:privacy}).
+Edge-level sampling meets the target, but its secure aggregation and
+distributed noise were assumed rather than simulated, and its traffic misses
+O1;
 on WEAR the record-level accuracy loss is inconclusive. \emph{Encoders and
 unit.} VitalDB and WEAR utilities use oracle encoders unless stated and are
 upper bounds; the disjoint encoders cost $1.57$ AUROC points, and

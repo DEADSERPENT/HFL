@@ -235,6 +235,8 @@ hierarchy + individual unit + all-tier accounting + audit.
 - VitalDB: 0.820 → **0.832** AUROC (cost **−1.18** pts) — private head not worse
 - eICU: 0.824 → 0.793 (cost **3.10** [1.55, 4.65]); end to end 3.88
 - Cost falls mostly on patients of the smallest hospitals (10.2 pts on the smallest quarter)
+- Sampling patients across each edge's hospitals: cost **0.21** (0.35 end to end) — meets target, but needs
+  secure aggregation and **2,322×** the uplink
 
 **Say**
 > "On VitalDB the private head is not worse than the non-private one; its small edge is not
@@ -242,7 +244,11 @@ hierarchy + individual unit + all-tier accounting + audit.
 > points, inconclusive against the two-point target, and about four end to end. And it is uneven:
 > patients of the smallest hospitals pay about ten points. Not because their noise swamps the model —
 > it is tiny after weighting — but because their own updates are mostly noise, so the model learns
-> little about their patients."
+> little about their patients. To test that, we changed only the sampling unit: each edge samples
+> patients across all of its hospitals. The cost drops to about 0.2 points, 0.35 end to end, and the
+> small hospitals' penalty disappears within resolution. The catch is traffic — over two thousand times
+> the uplink — and a secure-aggregation protocol we assumed rather than simulated. So it tells us where
+> the cost comes from; making it cheap is future work."
 
 ---
 
@@ -375,7 +381,7 @@ hierarchy + individual unit + all-tier accounting + audit.
 **On the slide**
 - Protecting **patients, not records**, is feasible in client–edge–cloud medical IoT
 - Cost depends on records per patient and falls hardest on patients of the smallest clients
-- Next: third corpus · cross-client patient sampling · mean-centred clipping · private recalibration · eICU audit
+- Next: third corpus · communication-efficient edge-level sampling · mean-centred clipping · private recalibration · eICU audit
 
 **Say**
 > "Protecting patients rather than records is feasible in a hierarchical deployment, with complete
